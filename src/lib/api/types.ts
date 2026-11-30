@@ -225,3 +225,23 @@ export type PlaceForecast = {
   notices: Notice[];
   disclaimer: string;
 };
+
+// 대응 (조치 요청)
+
+export type ResponseLevel = 'none' | 'stage1' | 'stage2' | 'stage3';
+
+export type ResponseRequest = {
+  judge_day: DateString;
+  level: ResponseLevel;
+  note?: string;
+  /** 알림 받을 기관 코드 */
+  request_to: string[];
+};
+
+export type ResponseResult = {
+  id: number;
+  level: ResponseLevel;
+  decided_by: string;
+  decided_at: DateTimeString;
+  requests: { org: string; status: string }[];
+};

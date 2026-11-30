@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { ResponseModal } from '@/components/admin/ResponseModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { TrendChart } from '@/components/admin/TrendChart';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getPlaceDetail, type PlaceDetail } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
+import { useSession } from '@/lib/session';
 import { stageColor } from '@/theme/status';
 import { color, radius } from '@/theme/tokens';
 
@@ -139,6 +142,8 @@ export default function PlaceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useAsync(() => getPlaceDetail(id), id);
   const d = q.state.status === 'ready' ? q.state.data : null;
+  const session = useSession();
+  const [asking, setAsking] = useState(false);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -164,10 +169,18 @@ export default function PlaceDetailScreen() {
               {d.place.aliases.map((a) => <Text key={a} variant="caption" color={color.sky700} style={styles.alias}>{a}</Text>)}
               <StageBadge stage={d.stage} />
             </View>
-            <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
+            <View style={styles.titleGroup}>
+              <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
+              {session?.account.org_type === 'city' && !d.meta.replay ? (
+                <Pressable onPress={() => setAsking(true)} accessibilityRole="button" style={styles.ask}>
+                  <Text variant="name">조치 요청</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
           {d.meta.replay ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
           <Detail d={d} />
+          {asking ? <ResponseModal detail={d} onClose={(sent) => { setAsking(false); if (sent) q.reload(); }} /> : null}
         </>
       ) : null}
     </ScrollView>
@@ -199,5 +212,6 @@ const styles = StyleSheet.create({
   tbody: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.gray200 },
   tcell: { flex: 1 },
   stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200 },
+  ask: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
   retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
 });

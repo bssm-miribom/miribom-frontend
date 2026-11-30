@@ -9,6 +9,8 @@ import type {
   PlaceDetail,
   PlaceWithAliases,
   ReplayRequest,
+  ResponseRequest,
+  ResponseResult,
 } from './types';
 
 // A2 대시보드. 기본은 최근 운영 판정, judge_day·replay로 재현 결과 조회
@@ -56,4 +58,9 @@ export function createNotice(body: NoticeRequest) {
 
 export function deleteNotice(id: number) {
   return request<void>(`/admin/notices/${id}`, { method: 'DELETE', auth: true });
+}
+
+// A3+ 조치 요청 (부산시만). 대응 수준을 정하고 기관에 알림을 보낸다
+export function putResponse(placeId: string, body: ResponseRequest) {
+  return request<ResponseResult>(`/admin/places/${encodeURIComponent(placeId)}/response`, { method: 'PUT', auth: true, body });
 }
