@@ -1,15 +1,203 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Text } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { SkeletonScreen as Screen } from '@/components/SkeletonScreen';
+import { StageBadge } from '@/components/admin/StageBadge';
+import { TrendChart } from '@/components/admin/TrendChart';
+import { Text } from '@/components/Text';
+import { useAsync } from '@/hooks/useAsync';
+import { getPlaceDetail, type PlaceDetail } from '@/lib/api';
+import { judgeTime } from '@/lib/format/date';
+import { stageColor } from '@/theme/status';
+import { color, radius } from '@/theme/tokens';
 
-// A3 장소 상세 (추이 그래프, 판정 근거)
-export default function AdminPlaceDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+const man = (n: number) => (n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n.toLocaleString('ko-KR'));
+const dayLabel = (i: number, date: string) => `${['내일', '모레', '글피'][i] ?? ''} ${date.slice(5).replace('-', '.')}`;
 
+function Metric({ label, value, unit, sub, alert }: { label: string; value: string; unit?: string; sub: string; alert?: boolean }) {
   return (
-    <Screen id="A3" title="장소 상세">
-      <Text>장소 ID: {id}</Text>
-    </Screen>
+    <View style={[styles.metric, alert && { backgroundColor: stageColor.stage3.bg, borderColor: stageColor.stage3.bg }]}>
+      <Text variant="bodySmall" color={color.textMuted}>{label}</Text>
+      <Text variant="display" color={alert ? stageColor.stage3.text : color.navy900}>
+        {value}
+        {unit ? <Text variant="bodySmall" color={color.textMuted}> {unit}</Text> : null}
+      </Text>
+      <Text variant="caption" color={color.textMuted}>{sub}</Text>
+    </View>
   );
 }
+
+function Card({ title, right, children }: { title: string; right?: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHead}>
+        <Text variant="name">{title}</Text>
+        {right ? <Text variant="caption" color={color.textMuted} style={styles.chip}>{right}</Text> : null}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function KV({ k, v }: { k: string; v: string }) {
+  return (
+    <View style={styles.kv}>
+      <Text variant="bodySmall" color={color.textMuted}>{k}</Text>
+      <Text variant="bodySmall" style={styles.bold}>{v}</Text>
+    </View>
+  );
+}
+
+function Detail({ d }: { d: PlaceDetail }) {
+  const { width } = useWindowDimensions();
+  const wide = width >= 1200;
+  const pending = d.stage === 'pending' || d.stage === 'failed';
+  const f0 = d.forecasts[0];
+  const limit = d.bottleneck?.limit_per_m2 ?? 5;
+  const density = f0?.density_mid ?? null;
+  const over = density !== null && density >= limit;
+
+  const left = (
+    <View style={[styles.col, wide && styles.leftCol]}>
+      <Card title="최근 7일 추이">
+        {d.trend.length ? <TrendChart trend={d.trend} /> : <Text color={color.textMuted}>추이 자료가 없습니다.</Text>}
+      </Card>
+      <Card title="3일 예보">
+        <View style={styles.trow}>
+          {['날짜', '단계', '예상 밀집도', '예상 방문객'].map((h) => (
+            <Text key={h} variant="caption" color={color.textMuted} style={styles.tcell}>{h}</Text>
+          ))}
+        </View>
+        {d.forecasts.length === 0 ? <Text color={color.textMuted}>예보가 없습니다.</Text> : null}
+        {d.forecasts.map((f, i) => {
+          const hit = f.density_mid !== null && f.density_mid >= limit;
+          return (
+            <View key={f.date} style={[styles.trow, styles.tbody]}>
+              <Text variant="name" style={styles.tcell}>{dayLabel(i, f.date)}</Text>
+              <View style={styles.tcell}>
+                {/* 날짜별 단계는 API가 주지 않는다. 판정 단계는 내일 기준이라 첫 줄에만 보인다 */}
+                {i === 0 ? <StageBadge stage={d.stage} /> : <Text color={color.textMuted}>–</Text>}
+              </View>
+              <Text variant="metric" color={hit ? stageColor.stage3.text : color.navy900} style={[styles.tcell, hit && styles.bold]}>
+                {f.density_mid === null ? '–' : `${f.density_mid.toFixed(1)} 명/㎡`}
+              </Text>
+              <Text variant="metric" style={styles.tcell}>{man(f.low)}~{man(f.high)}</Text>
+            </View>
+          );
+        })}
+      </Card>
+    </View>
+  );
+
+  const right = (
+    <View style={[styles.col, wide && styles.rightCol]}>
+      <Card title="병목 구간" right={d.bottleneck?.estimated ? '추정치' : undefined}>
+        {d.bottleneck ? (
+          <>
+            <Text variant="name">{d.bottleneck.name}</Text>
+            <KV k="면적" v={`${d.bottleneck.area_m2.toLocaleString('ko-KR')}㎡`} />
+            <KV k="허용 밀집도" v={`${d.bottleneck.limit_per_m2.toFixed(1)}명/㎡`} />
+            <KV k="수용 한도" v={d.bottleneck.limit_visitors === null ? '–' : `${d.bottleneck.limit_visitors.toLocaleString('ko-KR')}명`} />
+          </>
+        ) : (
+          <Text color={color.textMuted}>병목 구간이 지정되지 않았습니다.</Text>
+        )}
+      </Card>
+      <Card title="실측 방문객 회신">
+        {d.actual_visitors.length === 0 ? (
+          <Text variant="bodySmall" color={color.textMuted}>아직 회신이 없습니다. 관할 기관이 입력하면 이곳에 표시됩니다.</Text>
+        ) : (
+          d.actual_visitors.map((a) => <KV key={a.date} k={`${a.date.slice(5).replace('-', '.')}${a.source ? ` · ${a.source}` : ''}`} v={`${a.visitors.toLocaleString('ko-KR')}명`} />)
+        )}
+      </Card>
+      <Card title="대응 점검표" right={d.checklist ? `${d.checklist.done}/${d.checklist.total} 완료` : undefined}>
+        <Text variant="bodySmall" color={color.textMuted}>
+          {d.checklist ? '항목은 조치 요청 화면과 함께 제공됩니다.' : '아직 점검표가 없습니다. 조치 요청을 보내면 만들어집니다.'}
+        </Text>
+      </Card>
+    </View>
+  );
+
+  return (
+    <>
+      <Text style={styles.reason}>{pending && d.missing.length ? `판정에 필요한 값이 빠져 있습니다: ${d.missing.join(', ')}` : d.reason || d.surge.reason}</Text>
+      <View style={styles.metrics}>
+        <Metric label="예상 밀집도" value={density === null ? '–' : density.toFixed(1)} unit={density === null ? undefined : '명/㎡'} alert={over} sub={density === null ? '값이 빠져 계산하지 못했습니다' : over ? `경계 기준 ${limit.toFixed(1)}명/㎡를 넘습니다` : `경계 기준 ${limit.toFixed(1)}명/㎡ 이하입니다`} />
+        <Metric label="검색 급증" value={`×${d.surge.ratio.toFixed(1)}`} sub={`상위 1% 기준은 ×${d.surge.top1pct.toFixed(2)}입니다`} />
+        <Metric label="방문 의도 글" value={d.intent ? String(d.intent.posts) : '–'} unit={d.intent ? '건' : undefined} sub={d.intent ? `평소보다 ×${d.intent.ratio.toFixed(1)}배 많습니다` : '분류 전이라 집계하지 않았습니다'} />
+        <Metric label="내일 예상 방문객" value={f0 ? `${man(f0.low)}~${man(f0.high)}` : '–'} unit={f0 ? '명' : undefined} sub="평소 방문객을 기준으로 한 추정치입니다" />
+      </View>
+      <View style={[styles.cols, wide && styles.colsWide]}>
+        {left}
+        {right}
+      </View>
+    </>
+  );
+}
+
+// A3 장소 상세: 판정 근거 한 문장, 지표 4칸, 7일 추이·3일 예보, 병목 구간·회신·점검표
+export default function PlaceDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const q = useAsync(() => getPlaceDetail(id), id);
+  const d = q.state.status === 'ready' ? q.state.data : null;
+
+  return (
+    <ScrollView contentContainerStyle={styles.page}>
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} accessibilityRole="link" style={styles.back}>
+        <Text variant="bodySmall" color={color.textMuted}>‹ 경보 대시보드</Text>
+      </Pressable>
+
+      {q.state.status === 'loading' ? <Text color={color.textMuted}>장소 정보를 불러오는 중입니다.</Text> : null}
+      {q.state.status === 'error' ? (
+        <View style={styles.stateBox}>
+          <Text variant="name">장소 정보를 불러오지 못했습니다.</Text>
+          <Text color={color.textMuted}>{q.state.message}</Text>
+          <Pressable onPress={q.reload} accessibilityRole="button" style={styles.retry}><Text variant="name">다시 시도</Text></Pressable>
+        </View>
+      ) : null}
+
+      {d ? (
+        <>
+          <View style={styles.titleRow}>
+            <View style={styles.titleGroup}>
+              <Text variant="display" accessibilityRole="header">{d.place.name}</Text>
+              <Text variant="body" color={color.textMuted}>{d.place.district}</Text>
+              {d.place.aliases.map((a) => <Text key={a} variant="caption" color={color.sky700} style={styles.alias}>{a}</Text>)}
+              <StageBadge stage={d.stage} />
+            </View>
+            <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
+          </View>
+          {d.meta.replay ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
+          <Detail d={d} />
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+
+const styles = StyleSheet.create({
+  page: { padding: 24, gap: 16 },
+  back: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  titleGroup: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
+  alias: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, borderWidth: 1, borderColor: color.sky300 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: color.gray100, overflow: 'hidden' },
+  reason: { fontSize: 15, lineHeight: 24 },
+  banner: { padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  metric: { flexGrow: 1, flexBasis: 220, padding: 16, gap: 4, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  cols: { gap: 16 },
+  colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  col: { gap: 16 },
+  leftCol: { flex: 1, minWidth: 0 },
+  rightCol: { width: 380 },
+  card: { padding: 20, gap: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  kv: { flexDirection: 'row', justifyContent: 'space-between' },
+  bold: { fontWeight: '700' },
+  trow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tbody: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.gray200 },
+  tcell: { flex: 1 },
+  stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200 },
+  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
+});

@@ -104,15 +104,24 @@ export type Place = {
 
 export type PlaceWithAliases = Place & { aliases: string[] };
 
+export type ChecklistSummary = { id: number; done: number; total: number };
+
 export type PlaceDetail = {
   meta: JudgeMeta;
   place: PlaceWithAliases;
   stage: Stage;
   reason: string;
+  /** 최악 시나리오 값(재현·시나리오용). 보통 null */
+  worst_case: unknown | null;
+  /** 판정에 빠진 값 (판정 보류 장소) */
+  missing: string[];
   surge: { ratio: number; top1pct: number; year_max: number; reason: string };
-  trend: { date: DateString; surge_ratio: number }[];
-  /** 장소별 실측 자료가 없어서 지금은 빈 배열. 형식은 미정 */
-  actual_visitors: { date: DateString; visitors: number }[];
+  /** 방문 의도 분류 전이면 null */
+  intent: { posts: number; ratio: number; model: string } | null;
+  /** 최근 7일. 날짜는 자료 기준일(D-1) */
+  trend: { date: DateString; surge_ratio: number; intent_posts?: number | null }[];
+  /** 관할 기관 회신값. 없으면 빈 배열 */
+  actual_visitors: { date: DateString; visitors: number; source?: string }[];
   forecasts: Forecast[];
   bottleneck: {
     name: string;
@@ -122,7 +131,8 @@ export type PlaceDetail = {
     limit_visitors: number | null;
     estimated: boolean;
   } | null;
-  weather_source: string;
+  checklist?: ChecklistSummary | null;
+  weather_source?: string;
 };
 
 export type AliasRequest = { alias: string; place_id: string };
