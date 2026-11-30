@@ -116,8 +116,8 @@ export type PlaceDetail = {
   /** 판정에 빠진 값 (판정 보류 장소) */
   missing: string[];
   surge: { ratio: number; top1pct: number; year_max: number; reason: string };
-  /** 방문 의도 분류 전이면 null */
-  intent: { posts: number; ratio: number; model: string } | null;
+  /** 방문 의도 분류 전이면 값이 모두 null (객체는 항상 옴) */
+  intent: { posts: number | null; ratio: number | null; model: string | null } | null;
   /** 최근 7일. 날짜는 자료 기준일(D-1) */
   trend: { date: DateString; surge_ratio: number; intent_posts?: number | null }[];
   /** 관할 기관 회신값. 없으면 빈 배열 */
@@ -131,7 +131,10 @@ export type PlaceDetail = {
     limit_visitors: number | null;
     estimated: boolean;
   } | null;
+  /** 조치 요청 전이면 null */
   checklist?: ChecklistSummary | null;
+  /** 사람이 정한 대응 수준 */
+  response_level?: ResponseLevel | null;
   weather_source?: string;
 };
 

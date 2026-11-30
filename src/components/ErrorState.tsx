@@ -5,8 +5,8 @@ export function ErrorState({ message, what, onRetry }: { message: string; what: 
   const offline = message.includes('연결할 수 없');
   return (
     <StateView
-      title={offline ? '인터넷에 연결되어 있지 않아요' : `${what}를 불러오지 못했어요`}
-      body={offline ? '연결을 확인한 뒤 다시 시도해 주세요.' : '잠시 후 다시 시도해 주세요. 계속 안 되면 나중에 다시 확인해 주세요.'}
+      title={offline ? '인터넷 연결을 확인해 주세요' : `${what}를 불러오지 못했어요`}
+      body={offline ? '연결된 뒤에 다시 시도해 주세요.' : '잠시 후 다시 시도해 주세요. 계속 안 되면 나중에 다시 확인해 주세요.'}
       action={{ label: '다시 시도', onPress: onRetry }}
     />
   );

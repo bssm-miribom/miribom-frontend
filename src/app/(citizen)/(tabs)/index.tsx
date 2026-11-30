@@ -87,7 +87,7 @@ export default function Home() {
         </Pressable>
       </View>
       <Text variant="bodySmall" color={color.textMuted}>
-        총 {shown.length}곳, 내일 기준 온라인 관심도로 예측한 추정치예요
+        {places.state.status === 'ready' ? `총 ${shown.length}곳, ` : ''}내일 기준 온라인 관심도로 예측한 추정치예요
       </Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>

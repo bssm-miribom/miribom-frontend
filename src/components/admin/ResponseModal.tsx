@@ -15,6 +15,9 @@ const LEVELS: { key: ResponseLevel; label: string }[] = [
   { key: 'stage3', label: '3단계' },
 ];
 
+// 알림 상태. dry_run은 실제 발송 없이 기록만 한 것이라 '발송됨'으로 보이지 않게 한다
+const SENT_LABEL: Record<string, string> = { sent: '발송됨', dry_run: '기록만 함', no_contact: '받는 곳 없음', failed: '실패' };
+
 const LEVEL_LABEL: Record<ResponseLevel, string> = { none: '없음', stage1: '1단계', stage2: '2단계', stage3: '3단계' };
 
 // A3+ 조치 요청 창(부산시만): 대응 수준 + 요청할 기관 + 메모 → 알림 발송과 점검표 생성
@@ -56,7 +59,7 @@ export function ResponseModal({ detail, onClose }: { detail: PlaceDetail; onClos
                 {result.requests.map((r) => (
                   <View key={r.org} style={styles.sentRow}>
                     <Text>{orgs.find((o) => o.code === r.org)?.label ?? r.org}</Text>
-                    <Text variant="caption" color={color.sky700} style={styles.chip}>{r.status === 'sent' ? '발송됨' : r.status === 'dry_run' ? '기록됨' : r.status}</Text>
+                    <Text variant="caption" color={color.sky700} style={styles.chip}>{SENT_LABEL[r.status] ?? r.status}</Text>
                   </View>
                 ))}
               </View>

@@ -164,7 +164,7 @@ function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boo
       <View style={styles.metrics}>
         <Metric label="예상 밀집도" value={density === null ? '–' : density.toFixed(1)} unit={density === null ? undefined : '명/㎡'} alert={over} sub={density === null ? '값이 빠져 계산하지 못했습니다' : over ? `경계 기준 ${limit.toFixed(1)}명/㎡를 넘습니다` : `경계 기준 ${limit.toFixed(1)}명/㎡ 이하입니다`} />
         <Metric label="검색 급증" value={`×${d.surge.ratio.toFixed(1)}`} sub={`상위 1% 기준은 ×${d.surge.top1pct.toFixed(2)}입니다`} />
-        <Metric label="방문 의도 글" value={d.intent ? String(d.intent.posts) : '–'} unit={d.intent ? '건' : undefined} sub={d.intent ? `평소보다 ×${d.intent.ratio.toFixed(1)}배 많습니다` : '분류 전이라 집계하지 않았습니다'} />
+        <Metric label="방문 의도 글" value={d.intent?.posts != null ? String(d.intent.posts) : '–'} unit={d.intent?.posts != null ? '건' : undefined} sub={d.intent?.posts != null && d.intent.ratio != null ? `평소보다 ×${d.intent.ratio.toFixed(1)}배 많습니다` : '분류 전이라 집계하지 않았습니다'} />
         <Metric label="내일 예상 방문객" value={f0 ? `${man(f0.low)}~${man(f0.high)}` : '–'} unit={f0 ? '명' : undefined} sub="평소 방문객을 기준으로 한 추정치입니다" />
       </View>
       <View style={[styles.cols, wide && styles.colsWide]}>
