@@ -9,6 +9,7 @@ import type {
   PlaceDetail,
   PlaceWithAliases,
   ReplayRequest,
+  Run,
   ResponseRequest,
   ResponseResult,
 } from './types';
@@ -63,4 +64,9 @@ export function deleteNotice(id: number) {
 // A3+ 조치 요청 (부산시만). 대응 수준을 정하고 기관에 알림을 보낸다
 export function putResponse(placeId: string, body: ResponseRequest) {
   return request<ResponseResult>(`/admin/places/${encodeURIComponent(placeId)}/response`, { method: 'PUT', auth: true, body });
+}
+
+// 최근 판정 실행 기록 (부산시만). 재현 기록은 trigger가 replay
+export function getRuns(limit = 20) {
+  return request<Run[]>('/admin/runs', { auth: true, query: { limit } });
 }

@@ -245,3 +245,16 @@ export type ResponseResult = {
   decided_at: DateTimeString;
   requests: { org: string; status: string }[];
 };
+
+// 판정 실행 기록 (GET /admin/runs)
+export type Run = {
+  id: number;
+  trigger: 'schedule' | 'manual' | 'replay';
+  judge_day: DateString;
+  status: 'running' | 'ok' | 'failed';
+  places?: number;
+  failed?: number;
+  error?: string | null;
+  started_at?: DateTimeString;
+  finished_at?: DateTimeString | null;
+};
