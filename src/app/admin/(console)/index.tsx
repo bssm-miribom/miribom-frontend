@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { AliasModal } from '@/components/admin/AliasModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getDashboard, type Dashboard, type DashboardPlace, type Stage } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
+import { useSession } from '@/lib/session';
 import { stageColor, stageName } from '@/theme/status';
 import { color, radius } from '@/theme/tokens';
 
@@ -131,6 +133,8 @@ export default function AlertDashboard() {
   const wide = width >= 1200;
   const dash = useAsync(() => getDashboard(), 'dashboard');
   const [all, setAll] = useState(false);
+  const session = useSession();
+  const [aliasOpen, setAliasOpen] = useState(false);
 
   let body;
   if (dash.state.status === 'loading') {
@@ -214,8 +218,14 @@ export default function AlertDashboard() {
             </Text>
           </View>
         ) : null}
+        {session?.account.org_type === 'city' ? (
+          <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={styles.aliasBtn}>
+            <Text variant="bodySmall" style={styles.bold}>별칭 등록</Text>
+          </Pressable>
+        ) : null}
       </View>
       {body}
+      {aliasOpen ? <AliasModal onClose={(created) => { setAliasOpen(false); if (created) dash.reload(); }} /> : null}
       <Text variant="caption" color={color.textMuted} style={styles.foot}>
         경보는 판단을 돕는 자료이며, 대응 여부와 수준은 부산시가 결정합니다.
       </Text>
@@ -226,6 +236,7 @@ export default function AlertDashboard() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: color.gray100 },
   summary: { fontSize: 15, lineHeight: 24 },
   sumRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
