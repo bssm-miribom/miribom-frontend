@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
@@ -55,9 +56,12 @@ export default function Home() {
 
   return (
     <Screen header={<Logo />}>
-      <Text variant="handDisplay" style={styles.headline}>
-        내일 가려는 곳, 붐빌까요?
-      </Text>
+      <View style={styles.hero}>
+        <Text variant="handDisplay" style={styles.headline}>
+          내일 가려는 곳, 붐빌까요?
+        </Text>
+        <Image source={require('@/../assets/images/shark.png')} style={styles.shark} contentFit="contain" accessibilityLabel="" />
+      </View>
 
       <Pressable
         accessibilityRole="search"
@@ -167,7 +171,9 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  headline: { marginTop: 8, maxWidth: 260 },
+  hero: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  headline: { marginTop: 8, flexShrink: 1, maxWidth: 230 },
+  shark: { width: 104, height: 104, marginTop: -8, marginRight: -8 },
   search: {
     marginTop: 24,
     minHeight: 52,

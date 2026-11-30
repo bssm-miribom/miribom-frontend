@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -10,6 +11,7 @@ type Props = { title: string; body?: string; action?: { label: string; onPress: 
 export function StateView({ title, body, action }: Props) {
   return (
     <View style={styles.box} accessibilityRole="alert">
+      <Image source={require('@/../assets/images/shark.png')} style={styles.shark} contentFit="contain" accessibilityLabel="" />
       <Text variant="handTitle" style={styles.center}>
         {title}
       </Text>
@@ -26,4 +28,5 @@ export function StateView({ title, body, action }: Props) {
 const styles = StyleSheet.create({
   box: { alignItems: 'center', gap: 12, paddingVertical: 64, paddingHorizontal: 8 },
   center: { textAlign: 'center' },
+  shark: { width: 104, height: 104 },
 });

@@ -56,7 +56,7 @@ export type TypeVariant = keyof typeof type;
 
 // 시민 화면(손맛) 바탕·테두리. 종이 질감은 쓰지 않는다. 바탕색은 시안에서 눈으로 맞춘 값이라 Figma 값 확인 후 조정
 export const paper = {
-  bg: '#F8F7F2',
+  bg: '#F8F8F5',
   border: color.navy900,
   borderWidth: 2,
 } as const;
