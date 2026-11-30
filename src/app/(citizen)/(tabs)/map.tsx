@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/Chip';
-import { CrowdMap, type MapPoint } from '@/components/CrowdMap';
+import { CrowdMap } from '@/components/CrowdMap';
+import type { MapPoint } from '@/components/CrowdMap.types';
 import { Logo } from '@/components/Logo';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
@@ -66,7 +67,7 @@ export default function MapTab() {
         <StateView title="지도에 표시할 장소가 없어요" body="위치가 등록된 장소가 아직 없어요" />
       ) : (
         <View style={styles.mapWrap}>
-          <CrowdMap points={points} selectedId={selected} onSelect={setSelected} />
+          <CrowdMap points={points} selectedId={selected} onSelect={setSelected} bottomInset={selected ? 200 : 0} />
           <View style={[styles.legend, { left: pad }]} accessibilityLabel="범례">
             {(['free', 'normal', 'busy', 'very_busy'] as const).map((k) => (
               <View key={k} style={styles.legendItem}>
@@ -97,7 +98,7 @@ export default function MapTab() {
             </View>
           ) : (
             <View style={[styles.note, { left: pad, right: pad }]}>
-              <Text variant="caption" color={color.textMuted}>예측에 기반한 추정치이며 실제와 다를 수 있어요. 지도 타일은 준비 중이라 위치만 표시해요.</Text>
+              <Text variant="caption" color={color.textMuted}>예측에 기반한 추정치이며 실제와 다를 수 있어요.</Text>
             </View>
           )}
         </View>

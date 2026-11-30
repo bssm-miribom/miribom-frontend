@@ -4,14 +4,13 @@ import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-nativ
 import { Text } from '@/components/Text';
 import { crowdColor, crowdName, crowdPending } from '@/theme/status';
 import { color, paper, radius } from '@/theme/tokens';
-import type { Crowd } from '@/lib/api';
-
-export type MapPoint = { id: string; name: string; lat: number; lon: number; crowd: Crowd };
+import type { CrowdMapProps } from './CrowdMap.types';
 
 // 지도 타일 라이브러리가 정해지기 전까지 좌표를 그대로 늘어놓는 간이 지도. 지형·타일이 없다.
 // 라이브러리가 정해지면 이 컴포넌트만 바꾼다 (props는 그대로).
 // 마커는 색 점 + 이름 알약. 숫자·순위·크기로 '더 붐빔'을 강조하지 않는다.
-export function CrowdMap({ points, selectedId, onSelect }: { points: MapPoint[]; selectedId: string | null; onSelect: (id: string) => void }) {
+// 앱(iOS·Android)용 임시 구현. 웹은 CrowdMap.web.tsx(MapLibre)를 쓴다.
+export function CrowdMap({ points, selectedId, onSelect }: CrowdMapProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const onLayout = (e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
   const lats = points.map((p) => p.lat);
