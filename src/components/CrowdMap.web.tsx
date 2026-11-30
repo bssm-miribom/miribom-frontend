@@ -9,9 +9,9 @@ import { color, font } from '@/theme/tokens';
 
 import type { CrowdMapProps } from './CrowdMap.types';
 
-// 밝고 단순한 바탕(positron)이라 마커의 혼잡 색이 돋보인다. 출처 표기는 지도가 자동으로 붙인다.
+// OpenFreeMap bright 스타일. 도로·녹지 색이 많아 마커가 묻히지 않게 알약에 흰 테두리를 둔다. 출처 표기는 지도가 자동으로 붙인다.
 // 타일 공급처는 정해지면 이 URL만 바꾼다 (OpenFreeMap은 개발용으로 먼저 사용)
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
 // Metro가 MapLibre의 워커 파일을 번들하지 못해서 public/에 복사해 둔 것을 쓴다.
 // maplibre-gl 버전을 올리면 node_modules/maplibre-gl/dist의 maplibre-gl-worker.mjs, maplibre-gl-shared.mjs를 다시 복사한다.
 setWorkerUrl('/maplibre-gl-worker.mjs');
@@ -30,7 +30,8 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
     minHeight: '36px',
     padding: '0 10px',
     borderRadius: '999px',
-    border: selected ? `2px solid ${color.navy900}` : `1px solid ${color.gray200}`,
+    border: selected ? `2px solid ${color.navy900}` : `2px solid ${color.white}`,
+    boxShadow: '0 1px 4px rgba(27,47,74,0.25)',
     background: c.bg,
     color: color.navy900,
     fontFamily: font.hand,
