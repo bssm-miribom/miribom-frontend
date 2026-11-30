@@ -10,7 +10,9 @@ import { Logo } from '@/components/Logo';
 import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
+import { useView, viewKey } from '@/lib/replayDay';
 import { getPlaceForecast, searchPlaces, type Crowd } from '@/lib/api';
 import { dayName, judgeTime } from '@/lib/format/date';
 import { crowdColor, crowdName, crowdPending } from '@/theme/status';
@@ -27,12 +29,13 @@ export default function MapTab() {
   const [day, setDay] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
 
+  const view = useView();
   const data = useAsync(async () => {
-    const places = await searchPlaces('');
+    const places = await searchPlaces('', undefined, view);
     // 모레·글피 혼잡은 장소별 예보에서 가져온다 (검색 응답은 내일만 줌)
-    const forecasts = await Promise.all(places.map((p) => getPlaceForecast(p.id).catch(() => null)));
+    const forecasts = await Promise.all(places.map((p) => getPlaceForecast(p.id, view).catch(() => null)));
     return places.map((p, i) => ({ place: p, forecast: forecasts[i] }));
-  }, 'map');
+  }, `map|${viewKey(view)}`);
 
   const rows = useMemo(() => (data.state.status === 'ready' ? data.state.data : []), [data.state]);
   const points: MapPoint[] = useMemo(
@@ -53,6 +56,7 @@ export default function MapTab() {
     <View style={styles.root}>
       <View style={{ paddingTop: insets.top, paddingHorizontal: pad, backgroundColor: paper.bg }}>
         <Logo />
+        <ViewBanner />
         <View style={styles.chips}>
           {DAYS.map((i) => (
             <Chip key={i} label={dayName(i)} selected={day === i} onPress={() => setDay(i)} />

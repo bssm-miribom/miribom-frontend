@@ -7,7 +7,9 @@ import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
+import { useView, viewKey } from '@/lib/replayDay';
 import { searchPlaces } from '@/lib/api';
 import { color, font, paper, radius } from '@/theme/tokens';
 
@@ -21,10 +23,12 @@ export default function Search() {
     return () => clearTimeout(t);
   }, [text]);
 
-  const result = useAsync(() => searchPlaces(query), query);
+  const view = useView();
+  const result = useAsync(() => searchPlaces(query, undefined, view), `${query}|${viewKey(view)}`);
 
   return (
     <Screen header={<Logo />}>
+      <ViewBanner />
       <View style={styles.field}>
         <TextInput
           value={text}

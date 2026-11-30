@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -6,7 +6,8 @@ import { AliasModal } from '@/components/admin/AliasModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { getDashboard, type Dashboard, type DashboardPlace, type Stage } from '@/lib/api';
+import { getDashboard, runScenario, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
+import { DEMO_CASE } from '@/lib/replayDay';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
 import { stageColor, stageName } from '@/theme/status';
@@ -49,14 +50,14 @@ function SummaryCard({ stage, label, count }: { stage: Stage; label: string; cou
   );
 }
 
-function Row({ place }: { place: DashboardPlace }) {
+function Row({ place, view }: { place: DashboardPlace; view: Record<string, string> }) {
   const c = stageColor[place.stage];
   const density = place.d1?.density_mid ?? null;
   const over = density !== null && density >= LIMIT_PER_M2;
   const pending = place.stage === 'pending';
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: place.id } })}
+      onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: place.id, ...view } })}
       accessibilityRole="link"
       accessibilityLabel={`${place.name}, ${stageName[place.stage]}`}
       style={[styles.row, place.stage === 'stage3' && { backgroundColor: stageColor.stage3.bg }]}
@@ -101,7 +102,7 @@ function Row({ place }: { place: DashboardPlace }) {
 }
 
 // 지도 라이브러리가 정해지기 전까지 좌표를 그대로 늘어놓는 간이 지도. 지형·타일은 없다
-function MiniMap({ places }: { places: DashboardPlace[] }) {
+function MiniMap({ places, view }: { places: DashboardPlace[]; view: Record<string, string> }) {
   const lats = places.map((p) => p.lat);
   const lons = places.map((p) => p.lon);
   const [minLat, maxLat, minLon, maxLon] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
@@ -114,7 +115,7 @@ function MiniMap({ places }: { places: DashboardPlace[] }) {
         return (
           <Pressable
             key={p.id}
-            onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: p.id } })}
+            onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: p.id, ...view } })}
             style={[styles.pin, { left: `${pos(p.lon, minLon, maxLon, 44)}%`, top: `${88 - pos(p.lat, minLat, maxLat, 76)}%` }, p.stage === 'stage3' && styles.pinStrong]}
           >
             <View style={[styles.pinDot, { backgroundColor: c.fill }]} />
@@ -131,7 +132,12 @@ function MiniMap({ places }: { places: DashboardPlace[] }) {
 export default function AlertDashboard() {
   const { width } = useWindowDimensions();
   const wide = width >= 1200;
-  const dash = useAsync(() => getDashboard(), 'dashboard');
+  const params = useLocalSearchParams<{ judge_day?: string; replay?: string; scenario?: string }>();
+  // 시연용 보기: 과거 날짜 재현(judge_day+replay) 또는 가상 시나리오(scenario). 둘 다 없으면 오늘 판정
+  const query: JudgeQuery = { judge_day: params.judge_day, replay: params.replay === '1' ? true : undefined, scenario: params.scenario };
+  const special = !!(query.replay || query.scenario);
+  const [scenarioBusy, setScenarioBusy] = useState(false);
+  const dash = useAsync(() => getDashboard(query), `dashboard|${params.judge_day ?? ''}|${params.replay ?? ''}|${params.scenario ?? ''}`);
   const [all, setAll] = useState(false);
   const session = useSession();
   const [aliasOpen, setAliasOpen] = useState(false);
@@ -152,9 +158,16 @@ export default function AlertDashboard() {
   } else {
     const { meta, summary, places } = dash.state.data;
     const shown = all ? places : places.slice(0, VISIBLE_ROWS);
+    const viewParams: Record<string, string> = { ...(params.judge_day ? { judge_day: params.judge_day } : {}), ...(params.replay ? { replay: params.replay } : {}), ...(params.scenario ? { scenario: params.scenario } : {}) };
     body = (
       <>
-        {meta.replay ? (
+        {meta.scenario ? (
+          <View style={[styles.banner, { backgroundColor: '#FBE4DF' }]} accessibilityRole="alert">
+            <Text variant="bodySmall" color="#A93320" style={styles.bold}>가상 시나리오 · 실제 데이터 아님</Text>
+            <Text variant="caption" color="#A93320">{meta.scenario.label}. 가정: {meta.scenario.assumption}</Text>
+          </View>
+        ) : null}
+        {meta.replay && !meta.scenario ? (
           <View style={[styles.banner, styles.bannerSky]}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View>
         ) : null}
         {meta.stale ? (
@@ -193,11 +206,11 @@ export default function AlertDashboard() {
                 <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>기준 초과일</Text>
                 <View style={{ width: 8 }} />
               </View>
-              {shown.map((p) => <Row key={p.id} place={p} />)}
+              {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
             </View>
             <View style={[styles.card, wide && styles.mapCard]}>
               <Text variant="name" style={styles.mapTitle}>급상승 장소 위치</Text>
-              <MiniMap places={places} />
+              <MiniMap places={places} view={viewParams} />
               <Text variant="caption" color={color.textMuted} style={styles.mapNote}>지도 타일은 준비 중이라 좌표 위치만 표시합니다.</Text>
             </View>
           </View>
@@ -219,6 +232,34 @@ export default function AlertDashboard() {
           </View>
         ) : null}
         {session?.account.org_type === 'city' ? (
+          <Pressable
+            onPress={() => router.setParams(special ? { judge_day: undefined, replay: undefined, scenario: undefined } : { judge_day: DEMO_CASE.day, replay: '1' })}
+            accessibilityRole="button"
+            accessibilityState={{ selected: special }}
+            style={[styles.aliasBtn, special && { backgroundColor: '#FCEFD2' }]}
+          >
+            <Text variant="bodySmall" style={styles.bold}>{special ? '오늘 판정으로' : `시연: ${DEMO_CASE.label} 보기`}</Text>
+          </Pressable>
+        ) : null}
+        {session?.account.org_type === 'city' && !special ? (
+          <Pressable
+            disabled={scenarioBusy}
+            onPress={async () => {
+              setScenarioBusy(true);
+              try {
+                const d = await runScenario();
+                router.setParams({ scenario: d.meta.scenario?.key, judge_day: undefined, replay: undefined });
+              } finally {
+                setScenarioBusy(false);
+              }
+            }}
+            accessibilityRole="button"
+            style={styles.aliasBtn}
+          >
+            <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오 (실제 데이터 아님)'}</Text>
+          </Pressable>
+        ) : null}
+        {session?.account.org_type === 'city' && !special ? (
           <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={styles.aliasBtn}>
             <Text variant="bodySmall" style={styles.bold}>별칭 등록</Text>
           </Pressable>

@@ -1,4 +1,4 @@
-// 백엔드 API 명세서 v0.2 (miribom-backend/docs/API.md) 기준 타입. 필드는 서버 그대로 snake_case
+// 백엔드 API 명세서 v0.3 (miribom-backend/docs/API.md) 기준 타입. 필드는 서버 그대로 snake_case
 
 /** YYYY-MM-DD */
 export type DateString = string;
@@ -21,6 +21,9 @@ export type Forecast = {
   /** 판정 보류 장소는 null */
   density_mid: number | null;
   density_high: number | null;
+  /** 최악 시나리오 (참고용, v0.3) */
+  worst?: number;
+  density_worst?: number | null;
 };
 
 export type JudgeMeta = {
@@ -29,6 +32,25 @@ export type JudgeMeta = {
   demo: boolean;
   replay: boolean;
   stale: boolean;
+  /** 가상 시나리오면 라벨·가정 (실제 데이터 아님). 아니면 null */
+  scenario?: ScenarioInfo | null;
+};
+
+export type ScenarioInfo = {
+  key: string;
+  label: string;
+  place_id: string;
+  place: string;
+  multiplier: number;
+  start: DateString;
+  assumption: string;
+};
+
+export type ScenarioRequest = {
+  judge_day?: DateString;
+  place_id?: string;
+  multiplier?: number;
+  force?: boolean;
 };
 
 // 1. 상태
@@ -76,13 +98,19 @@ export type DashboardPlace = {
   lon: number;
   stage: Exclude<Stage, 'normal'>;
   surge_ratio: number;
-  /** 방문 의도 분류 전이라 지금은 null */
+  /** 어제 가볼래 글 수. 분류 결과 없으면 null */
   intent_posts: number | null;
+  /** 평소(28일 중앙값) 대비 배수 (v0.3) */
+  intent_ratio?: number | null;
   d1: Forecast | null;
   bottleneck_name: string | null;
   is_new: boolean;
   new_alias: string | null;
   reason: string;
+  worst_case?: string | null;
+  /** 판정 보류일 때 빠진 값 (v0.3) */
+  missing?: string[];
+  response_level?: string | null;
 };
 
 export type Dashboard = {
@@ -94,6 +122,8 @@ export type Dashboard = {
 export type JudgeQuery = {
   judge_day?: DateString;
   replay?: boolean;
+  /** 가상 시나리오 키 (실제 데이터 아님) */
+  scenario?: string;
 };
 
 export type Place = {

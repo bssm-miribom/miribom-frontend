@@ -9,7 +9,9 @@ import { StateView } from '@/components/StateView';
 import { Toast } from '@/components/Toast';
 import { Text } from '@/components/Text';
 import { TimeSlotCard } from '@/components/TimeSlotCard';
+import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
+import { useView, viewKey } from '@/lib/replayDay';
 import { getPlaceForecast, getPlaceTimeSlots, type CrowdDay } from '@/lib/api';
 import { dayName, judgeTime, monthDay } from '@/lib/format/date';
 import { crowdColor, crowdLevel, crowdName, crowdPending } from '@/theme/status';
@@ -39,8 +41,9 @@ function DayRow({ day, index }: { day: CrowdDay; index: number }) {
 // C2 장소 혼잡 안내: 3일 혼잡, 방문 추천, 내일 시간대별, 추정치 안내. 데이터 화면이라 봄 장식은 넣지 않는다
 export default function PlaceCrowd() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const forecast = useAsync(() => getPlaceForecast(id), id);
-  const slots = useAsync(() => getPlaceTimeSlots(id), id);
+  const view = useView();
+  const forecast = useAsync(() => getPlaceForecast(id, view), `${id}|${viewKey(view)}`);
+  const slots = useAsync(() => getPlaceTimeSlots(id, view), `${id}|${viewKey(view)}`);
   const [toast, setToast] = useState<string | null>(null);
 
   const back = (
@@ -72,6 +75,7 @@ export default function PlaceCrowd() {
 
   return (
     <Screen header={back}>
+      <ViewBanner scenario={f.meta.scenario} />
       <View style={styles.titleRow}>
         <Text variant="handTitle" style={styles.title}>{f.place.name}</Text>
         <Pressable

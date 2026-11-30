@@ -11,7 +11,9 @@ import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
+import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
+import { useView, viewKey } from '@/lib/replayDay';
 import { getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
 import { crowdLevel } from '@/theme/status';
 import { color, paper, radius } from '@/theme/tokens';
@@ -37,7 +39,8 @@ function sortPlaces(list: PlaceSearchResult[], sort: Sort) {
 export default function Home() {
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [askLocation, setAskLocation] = useState(false);
-  const places = useAsync(() => searchPlaces('', coords ?? undefined), coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places');
+  const view = useView();
+  const places = useAsync(() => searchPlaces('', coords ?? undefined, view), `${coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places'}|${viewKey(view)}`);
   const notices = useAsync(() => getNotices(), 'notices');
   const [district, setDistrict] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('name');
@@ -62,6 +65,8 @@ export default function Home() {
         </Text>
         <Image source={require('@/../assets/images/shark.png')} style={styles.shark} contentFit="contain" accessibilityLabel="" />
       </View>
+
+      <ViewBanner showEntry />
 
       <Pressable
         accessibilityRole="search"

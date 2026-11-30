@@ -177,8 +177,10 @@ function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boo
 
 // A3 장소 상세: 판정 근거 한 문장, 지표 4칸, 7일 추이·3일 예보, 병목 구간·회신·점검표
 export default function PlaceDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const q = useAsync(() => getPlaceDetail(id), id);
+  const { id, judge_day, replay, scenario } = useLocalSearchParams<{ id: string; judge_day?: string; replay?: string; scenario?: string }>();
+  // 대시보드에서 넘어온 시연용 보기(과거 날짜 재현·가상 시나리오)를 이어 받는다
+  const query = { judge_day, replay: replay === '1' ? true : undefined, scenario };
+  const q = useAsync(() => getPlaceDetail(id, query), `${id}|${judge_day ?? ''}|${replay ?? ''}|${scenario ?? ''}`);
   const d = q.state.status === 'ready' ? q.state.data : null;
   const session = useSession();
   const [asking, setAsking] = useState(false);
@@ -214,15 +216,16 @@ export default function PlaceDetailScreen() {
               <Pressable onPress={() => toggleFavorite({ id: d.place.id, name: d.place.name })} accessibilityRole="button" accessibilityState={{ selected: favorites.some((f) => f.id === d.place.id) }} style={styles.fav}>
                 <Text variant="name">{favorites.some((f) => f.id === d.place.id) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기'}</Text>
               </Pressable>
-              {session?.account.org_type === 'city' && !d.meta.replay ? (
+              {session?.account.org_type === 'city' && !d.meta.replay && !d.meta.scenario ? (
                 <Pressable onPress={() => setAsking(true)} accessibilityRole="button" style={styles.ask}>
                   <Text variant="name">조치 요청</Text>
                 </Pressable>
               ) : null}
             </View>
           </View>
-          {d.meta.replay ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
-          <Detail d={d} canEdit={session?.account.org_type === 'city' && !d.meta.replay} onEditBottleneck={() => setEditing(true)} />
+          {d.meta.scenario ? <View style={[styles.banner, { backgroundColor: '#FBE4DF' }]}><Text variant="bodySmall" color="#A93320">가상 시나리오 · 실제 데이터 아님. {d.meta.scenario.label}. 가정: {d.meta.scenario.assumption}</Text></View> : null}
+          {d.meta.replay && !d.meta.scenario ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
+          <Detail d={d} canEdit={session?.account.org_type === 'city' && !d.meta.replay && !d.meta.scenario} onEditBottleneck={() => setEditing(true)} />
           {editing ? <BottleneckModal detail={d} onClose={(saved) => { setEditing(false); if (saved) q.reload(); }} /> : null}
           {asking ? <ResponseModal detail={d} onClose={(sent) => { setAsking(false); if (sent) q.reload(); }} /> : null}
         </>
