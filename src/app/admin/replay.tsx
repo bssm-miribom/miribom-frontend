@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import { Screen } from '@/components/Screen';
+import { SkeletonScreen as Screen } from '@/components/SkeletonScreen';
 
 // A4 과거 사례 재현 (선택 날짜 07시까지 자료만 사용)
 export default function Replay() {

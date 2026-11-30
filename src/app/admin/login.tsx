@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Text } from 'react-native';
 
-import { Screen } from '@/components/Screen';
+import { SkeletonScreen as Screen } from '@/components/SkeletonScreen';
 
 // A1 로그인 (기관 담당자 전용)
 export default function Login() {

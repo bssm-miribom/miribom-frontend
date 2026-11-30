@@ -164,13 +164,51 @@ export type CrowdDay = {
 };
 
 export type PlaceSearchResult = Place & {
+  /** WGS84. 좌표 없는 장소는 null */
+  lat: number | null;
+  lon: number | null;
+  /** 내 위치(lat·lon 쿼리)를 줬을 때만. 직선 거리(m) */
+  distance_m: number | null;
   matched_alias: string | null;
   tomorrow: CrowdDay;
 };
 
+export type PlaceWithCoords = Place & { lat: number | null; lon: number | null };
+
+export type TimeSlotName = 'morning' | 'lunch' | 'afternoon' | 'evening';
+
+export type TimeSlot = {
+  slot: TimeSlotName;
+  label: string;
+  start: string;
+  end: string;
+  /** 하루 중 그 시간대 도착 비중. 막대 높이용 (4개 합 < 1) */
+  share: number;
+  crowd: NonNullable<Crowd>;
+  crowd_label: string;
+};
+
+export type TimeSlotDay = {
+  date: DateString;
+  day_type: 'rest' | 'work';
+  slots: TimeSlot[];
+  /** 다 같으면 null */
+  least_crowded_slot: TimeSlotName | null;
+};
+
+export type PlaceTimeSlots = {
+  meta: JudgeMeta;
+  place: PlaceWithCoords;
+  /** false면 days가 빈 배열. 카드를 숨긴다 */
+  available: boolean;
+  days: TimeSlotDay[];
+  method: { source: string; period: [DateString, DateString]; stations: string[]; note: string };
+  disclaimer: string;
+};
+
 export type PlaceForecast = {
   meta: JudgeMeta;
-  place: Place;
+  place: PlaceWithCoords;
   days: CrowdDay[];
   /** 3일이 다 같은 단계면 null */
   least_crowded: DateString | null;

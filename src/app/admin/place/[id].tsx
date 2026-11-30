@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from 'react-native';
 
-import { Screen } from '@/components/Screen';
+import { SkeletonScreen as Screen } from '@/components/SkeletonScreen';
 
 // A3 장소 상세 (추이 그래프, 판정 근거)
 export default function AdminPlaceDetail() {

@@ -1,22 +1,33 @@
-import { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Props = { id: string; title: string; children?: ReactNode };
+import { paper, screenPadding } from '@/theme/tokens';
 
-// 화면 뼈대용 공통 틀. 실제 화면 구현 시 교체
-export function Screen({ id, title, children }: Props) {
+type Props = { children: ReactNode; header?: ReactNode; scroll?: boolean };
+
+// 시민 화면 공통 틀: 종이 바탕, 상단 안전영역, 좌우 여백(360 이하 16)
+export function Screen({ children, header, scroll = true }: Props) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const pad = screenPadding(width);
+  const content = <View style={{ paddingHorizontal: pad, paddingBottom: 24 }}>{children}</View>;
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.id}>{id}</Text>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.body}>{children}</View>
-    </ScrollView>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      {header ? <View style={{ paddingHorizontal: pad }}>{header}</View> : null}
+      {scroll ? (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 8 },
-  id: { fontSize: 12, color: '#868E96' },
-  title: { fontSize: 22, fontWeight: '700' },
-  body: { marginTop: 16, gap: 12 },
+  root: { flex: 1, backgroundColor: paper.bg },
+  scroll: { flexGrow: 1 },
 });

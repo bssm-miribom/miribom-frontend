@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { Text } from 'react-native';
 
 import { ApiStatus } from '@/components/ApiStatus';
-import { Screen } from '@/components/Screen';
+import { SkeletonScreen as Screen } from '@/components/SkeletonScreen';
 
 // A2 경보 대시보드 메인 (요약 줄, 지도, 목록, 별칭 등록)
 export default function Dashboard() {
