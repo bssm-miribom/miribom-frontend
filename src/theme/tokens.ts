@@ -60,3 +60,6 @@ export const paper = {
   border: color.navy900,
   borderWidth: 2,
 } as const;
+
+// 관리자 화면 형태: 손맛 없이 깔끔하게. 테두리 1px gray-200, 그림자 없음
+export const admin = { loginPanelWidth: 640, formWidth: 400, breakpoint: 1024 } as const;
