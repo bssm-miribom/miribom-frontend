@@ -1,8 +1,12 @@
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
+import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
+import { Toast } from '@/components/Toast';
 import { Text } from '@/components/Text';
 import { TimeSlotCard } from '@/components/TimeSlotCard';
 import { useAsync } from '@/hooks/useAsync';
@@ -37,6 +41,7 @@ export default function PlaceCrowd() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const forecast = useAsync(() => getPlaceForecast(id), id);
   const slots = useAsync(() => getPlaceTimeSlots(id), id);
+  const [toast, setToast] = useState<string | null>(null);
 
   const back = (
     <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="뒤로" style={styles.back}>
@@ -49,11 +54,11 @@ export default function PlaceCrowd() {
     const notFound = forecast.state.message && /404|없/.test(forecast.state.message);
     return (
       <Screen header={back}>
-        <StateView
-          title={notFound ? '볼 수 없는 장소예요' : '혼잡 안내를 불러오지 못했어요'}
-          body={notFound ? '주소가 바뀌었거나 없어진 장소일 수 있어요' : '잠시 후 다시 시도해 주세요.'}
-          action={notFound ? { label: '전체 장소 둘러보기', onPress: () => router.replace('/') } : { label: '다시 시도', onPress: forecast.reload }}
-        />
+        {notFound ? (
+          <StateView title="볼 수 없는 장소예요" body="주소가 바뀌었거나 없어진 장소일 수 있어요" action={{ label: '전체 장소 둘러보기', onPress: () => router.replace('/') }} />
+        ) : (
+          <ErrorState message={forecast.state.message} what="혼잡 안내" onRetry={forecast.reload} />
+        )}
       </Screen>
     );
   }
@@ -63,16 +68,32 @@ export default function PlaceCrowd() {
   const worstIdx = worst ? f.days.indexOf(worst) : -1;
   const least = f.least_crowded ? f.days.findIndex((d) => d.date === f.least_crowded) : -1;
   const ready = f.days.every((d) => d.crowd);
+  const same = ready && f.days.every((d) => d.crowd === f.days[0].crowd);
 
   return (
     <Screen header={back}>
-      <Text variant="handTitle" style={styles.title}>{f.place.name}</Text>
+      <View style={styles.titleRow}>
+        <Text variant="handTitle" style={styles.title}>{f.place.name}</Text>
+        <Pressable
+          onPress={async () => {
+            await Clipboard.setStringAsync(typeof window !== 'undefined' ? window.location.href : `miribom://place/${f.place.id}`);
+            setToast('링크를 복사했어요');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="링크 공유"
+          style={styles.share}
+        >
+          <Text variant="handLabel">공유</Text>
+        </Pressable>
+      </View>
       <Text color={color.textMuted}>부산 {f.place.district}</Text>
 
       <Text variant="name" style={styles.summary}>
         {!ready
           ? '예보를 준비하고 있어요'
-          : worst && worst.crowd
+          : same && worst?.crowd
+            ? `앞으로 3일 모두 ${crowdName[worst.crowd]} 수준이에요`
+            : worst && worst.crowd
             ? `${dayName(worstIdx)}(${monthDay(worst.date)})이 가장 ${crowdName[worst.crowd]} 것 같아요`
             : ''}
       </Text>
@@ -82,6 +103,12 @@ export default function PlaceCrowd() {
           <DayRow key={d.date} day={d} index={i} />
         ))}
       </View>
+
+      {same ? (
+        <View style={styles.recommend}>
+          <Text>3일 혼잡이 같아서 추천하는 날은 따로 없어요. 편한 날에 다녀오세요.</Text>
+        </View>
+      ) : null}
 
       {least >= 0 ? (
         <View style={styles.recommend}>
@@ -97,13 +124,16 @@ export default function PlaceCrowd() {
       <Text variant="caption" color={color.textMuted} style={styles.note}>
         {judgeTime(f.meta.generated_at)} 판정 · {f.disclaimer}
       </Text>
+      <Toast message={toast} onDone={() => setToast(null)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  title: { marginTop: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
+  title: { flex: 1 },
+  share: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
   summary: { marginTop: 16 },
   card: { marginTop: 12, padding: 16, gap: 12, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

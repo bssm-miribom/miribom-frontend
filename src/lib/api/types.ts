@@ -258,3 +258,39 @@ export type Run = {
   started_at?: DateTimeString;
   finished_at?: DateTimeString | null;
 };
+
+// 대응 점검표 (GET /admin/checklists)
+export type ChecklistItem = { id: string; label: string; done: boolean; by: string | null; at: DateTimeString | null };
+export type Checklist = { id: number; place_id: string; judge_day: DateString; level: ResponseLevel; items: ChecklistItem[] };
+
+// 보낸 알림 기록 (GET /admin/notifications)
+export type Notification = {
+  place_id: string;
+  org: string;
+  channel: string | null;
+  stage: Stage;
+  sent_at: DateTimeString;
+  status: 'dry_run' | 'no_contact' | 'sent' | 'failed';
+  reason?: 'auto' | 'request';
+};
+
+// 병목 구간 지정 (PUT /admin/places/{id}/bottleneck). 다각형 대신 면적을 직접 보낼 수 있다
+export type BottleneckRequest = {
+  name: string;
+  area_m2?: number | null;
+  polygon?: [number, number][] | null;
+  peak_share?: number | null;
+  bottleneck_share?: number | null;
+};
+
+// 새 장소 (POST /admin/places)
+export type PlaceCreateRequest = {
+  id: string;
+  name: string;
+  district?: string | null;
+  lat?: number | null;
+  lon?: number | null;
+  keywords: string[];
+  base_rest?: number | null;
+  base_work?: number | null;
+};

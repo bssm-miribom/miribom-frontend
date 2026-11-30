@@ -2,12 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { BottleneckModal } from '@/components/admin/BottleneckModal';
 import { ResponseModal } from '@/components/admin/ResponseModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { TrendChart } from '@/components/admin/TrendChart';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { getPlaceDetail, type PlaceDetail } from '@/lib/api';
+import { getChecklists, getPlaceDetail, setChecklistItem, type PlaceDetail } from '@/lib/api';
+import { toggleFavorite, useFavorites } from '@/lib/favorites';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
 import { stageColor } from '@/theme/status';
@@ -50,7 +52,44 @@ function KV({ k, v }: { k: string; v: string }) {
   );
 }
 
-function Detail({ d }: { d: PlaceDetail }) {
+function ChecklistCard({ d }: { d: PlaceDetail }) {
+  const q = useAsync(() => getChecklists(d.place.id, d.meta.judge_day), `${d.place.id}-${d.meta.judge_day}`);
+  const [error, setError] = useState<string | null>(null);
+  const lists = q.state.status === 'ready' ? q.state.data : [];
+  const done = lists.reduce((n, l) => n + l.items.filter((i) => i.done).length, 0);
+  const total = lists.reduce((n, l) => n + l.items.length, 0);
+  return (
+    <Card title="대응 점검표" right={total ? `${done}/${total} 완료` : undefined}>
+      {q.state.status === 'loading' ? <Text variant="bodySmall" color={color.textMuted}>불러오는 중입니다.</Text> : null}
+      {q.state.status === 'error' ? <Text variant="bodySmall" color={color.textMuted}>점검표를 불러오지 못했습니다.</Text> : null}
+      {q.state.status === 'ready' && total === 0 ? <Text variant="bodySmall" color={color.textMuted}>아직 점검표가 없습니다. 조치 요청을 보내면 만들어집니다.</Text> : null}
+      {lists.flatMap((l) => l.items.map((i) => (
+        <Pressable
+          key={`${l.id}-${i.id}`}
+          onPress={async () => {
+            setError(null);
+            try {
+              await setChecklistItem(l.id, i.id, !i.done);
+              q.reload();
+            } catch {
+              setError('체크하지 못했습니다. 관할 기관 계정만 체크할 수 있습니다.');
+            }
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: i.done }}
+          style={styles.checkRow}
+        >
+          <View style={[styles.check, i.done && styles.checkOn]}>{i.done ? <Text variant="caption" color={color.white}>✓</Text> : null}</View>
+          <Text variant="bodySmall" style={styles.flex1}>{i.label}</Text>
+          {i.done && i.by ? <Text variant="caption" color={color.textMuted}>{i.by}{i.at ? `, ${i.at.slice(5, 10).replace('-', '.')}` : ''}</Text> : null}
+        </Pressable>
+      )))}
+      {error ? <Text variant="caption" color="#A93320" accessibilityRole="alert">{error}</Text> : null}
+    </Card>
+  );
+}
+
+function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boolean; onEditBottleneck: () => void }) {
   const { width } = useWindowDimensions();
   const wide = width >= 1200;
   const pending = d.stage === 'pending' || d.stage === 'failed';
@@ -104,6 +143,9 @@ function Detail({ d }: { d: PlaceDetail }) {
         ) : (
           <Text color={color.textMuted}>병목 구간이 지정되지 않았습니다.</Text>
         )}
+        {canEdit ? (
+          <Pressable onPress={onEditBottleneck} accessibilityRole="button" style={styles.edit}><Text variant="name">병목 구간 수정</Text></Pressable>
+        ) : null}
       </Card>
       <Card title="실측 방문객 회신">
         {d.actual_visitors.length === 0 ? (
@@ -112,11 +154,7 @@ function Detail({ d }: { d: PlaceDetail }) {
           d.actual_visitors.map((a) => <KV key={a.date} k={`${a.date.slice(5).replace('-', '.')}${a.source ? ` · ${a.source}` : ''}`} v={`${a.visitors.toLocaleString('ko-KR')}명`} />)
         )}
       </Card>
-      <Card title="대응 점검표" right={d.checklist ? `${d.checklist.done}/${d.checklist.total} 완료` : undefined}>
-        <Text variant="bodySmall" color={color.textMuted}>
-          {d.checklist ? '항목은 조치 요청 화면과 함께 제공됩니다.' : '아직 점검표가 없습니다. 조치 요청을 보내면 만들어집니다.'}
-        </Text>
-      </Card>
+      <ChecklistCard d={d} />
     </View>
   );
 
@@ -144,6 +182,8 @@ export default function PlaceDetailScreen() {
   const d = q.state.status === 'ready' ? q.state.data : null;
   const session = useSession();
   const [asking, setAsking] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const favorites = useFavorites();
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -171,6 +211,9 @@ export default function PlaceDetailScreen() {
             </View>
             <View style={styles.titleGroup}>
               <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
+              <Pressable onPress={() => toggleFavorite({ id: d.place.id, name: d.place.name })} accessibilityRole="button" accessibilityState={{ selected: favorites.some((f) => f.id === d.place.id) }} style={styles.fav}>
+                <Text variant="name">{favorites.some((f) => f.id === d.place.id) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기'}</Text>
+              </Pressable>
               {session?.account.org_type === 'city' && !d.meta.replay ? (
                 <Pressable onPress={() => setAsking(true)} accessibilityRole="button" style={styles.ask}>
                   <Text variant="name">조치 요청</Text>
@@ -179,7 +222,8 @@ export default function PlaceDetailScreen() {
             </View>
           </View>
           {d.meta.replay ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
-          <Detail d={d} />
+          <Detail d={d} canEdit={session?.account.org_type === 'city' && !d.meta.replay} onEditBottleneck={() => setEditing(true)} />
+          {editing ? <BottleneckModal detail={d} onClose={(saved) => { setEditing(false); if (saved) q.reload(); }} /> : null}
           {asking ? <ResponseModal detail={d} onClose={(sent) => { setAsking(false); if (sent) q.reload(); }} /> : null}
         </>
       ) : null}
@@ -212,6 +256,12 @@ const styles = StyleSheet.create({
   tbody: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.gray200 },
   tcell: { flex: 1 },
   stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200 },
+  fav: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
+  edit: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
+  flex1: { flex: 1 },
+  checkRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: color.navy900, borderColor: color.navy900 },
   ask: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
   retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
 });

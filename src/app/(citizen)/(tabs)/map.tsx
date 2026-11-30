@@ -7,6 +7,7 @@ import { Chip } from '@/components/Chip';
 import { CrowdMap } from '@/components/CrowdMap';
 import type { MapPoint } from '@/components/CrowdMap.types';
 import { Logo } from '@/components/Logo';
+import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
@@ -62,7 +63,7 @@ export default function MapTab() {
       {data.state.status === 'loading' ? (
         <StateView title="지도를 불러오는 중이에요" />
       ) : data.state.status === 'error' ? (
-        <StateView title="지도를 불러오지 못했어요" body="잠시 후 다시 시도해 주세요." action={{ label: '다시 시도', onPress: data.reload }} />
+        <ErrorState message={data.state.message} what="지도" onRetry={data.reload} />
       ) : points.length === 0 ? (
         <StateView title="지도에 표시할 장소가 없어요" body="위치가 등록된 장소가 아직 없어요" />
       ) : (

@@ -2,6 +2,10 @@ import { request } from './client';
 import type {
   Alias,
   AliasRequest,
+  BottleneckRequest,
+  Checklist,
+  Notification,
+  PlaceCreateRequest,
   Dashboard,
   JudgeQuery,
   Notice,
@@ -69,4 +73,28 @@ export function putResponse(placeId: string, body: ResponseRequest) {
 // 최근 판정 실행 기록 (부산시만). 재현 기록은 trigger가 replay
 export function getRuns(limit = 20) {
   return request<Run[]>('/admin/runs', { auth: true, query: { limit } });
+}
+
+// 대응 점검표와 항목 체크 (관할 기관만 체크 가능)
+export function getChecklists(placeId: string, judgeDay: string) {
+  return request<Checklist[]>('/admin/checklists', { auth: true, query: { place_id: placeId, judge_day: judgeDay } });
+}
+
+export function setChecklistItem(checklistId: number, itemId: string, done: boolean) {
+  return request<Checklist>(`/admin/checklists/${checklistId}/items/${encodeURIComponent(itemId)}`, { method: 'PATCH', auth: true, body: { done } });
+}
+
+// 보낸 알림 기록
+export function getNotifications(query: { judge_day?: string; place_id?: string } = {}) {
+  return request<Notification[]>('/admin/notifications', { auth: true, query });
+}
+
+// A-08 병목 구간 지정 (부산시만)
+export function putBottleneck(placeId: string, body: BottleneckRequest) {
+  return request<unknown>(`/admin/places/${encodeURIComponent(placeId)}/bottleneck`, { method: 'PUT', auth: true, body });
+}
+
+// 새 장소 추가 (부산시만). 중복이면 409
+export function createPlace(body: PlaceCreateRequest) {
+  return request<unknown>('/admin/places', { method: 'POST', auth: true, body });
 }

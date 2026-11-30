@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import { Chip } from '@/components/Chip';
 import { Logo } from '@/components/Logo';
 import { PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
+import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
@@ -13,23 +15,28 @@ import { getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
 import { crowdLevel } from '@/theme/status';
 import { color, paper, radius } from '@/theme/tokens';
 
-type Sort = 'name' | 'quiet';
+type Sort = 'name' | 'quiet' | 'near';
 const SORTS: { key: Sort; short: string; label: string }[] = [
   { key: 'name', short: '가나다순', label: '가나다순' },
   { key: 'quiet', short: '한적한 순', label: '한적한 순 (내일 기준)' },
+  { key: 'near', short: '가까운 순', label: '가까운 순' },
 ];
 
 // '혼잡도 높은 순'은 시민을 더 몰리게 하므로 두지 않는다
 function sortPlaces(list: PlaceSearchResult[], sort: Sort) {
   const byName = (a: PlaceSearchResult, b: PlaceSearchResult) => a.name.localeCompare(b.name, 'ko');
   if (sort === 'name') return [...list].sort(byName);
+  // 가까운 순은 서버가 거리순으로 준 순서 그대로 (좌표 없는 장소는 맨 뒤)
+  if (sort === 'near') return [...list];
   const level = (p: PlaceSearchResult) => (p.tomorrow.crowd ? crowdLevel[p.tomorrow.crowd] : 99);
   return [...list].sort((a, b) => level(a) - level(b) || byName(a, b));
 }
 
 // C0 홈: 공지 한 줄, 장소 둘러보기(구 필터 · 정렬 · 총 N곳), 검색창(누르면 검색 탭)
 export default function Home() {
-  const places = useAsync(() => searchPlaces(''), 'places');
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [askLocation, setAskLocation] = useState(false);
+  const places = useAsync(() => searchPlaces('', coords ?? undefined), coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places');
   const notices = useAsync(() => getNotices(), 'notices');
   const [district, setDistrict] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('name');
@@ -62,14 +69,15 @@ export default function Home() {
       </Pressable>
 
       {notice ? (
-        <View style={styles.notice}>
+        <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={styles.notice}>
           <Text variant="handLabel" color={color.sprout800}>
             공지
           </Text>
           <Text variant="handLabel" numberOfLines={1} style={styles.noticeText}>
             {notice.title}
           </Text>
-        </View>
+          <Text variant="handLabel">›</Text>
+        </Pressable>
       ) : null}
 
       <View style={styles.listHead}>
@@ -92,11 +100,7 @@ export default function Home() {
       {places.state.status === 'loading' ? (
         <StateView title="불러오는 중이에요" />
       ) : places.state.status === 'error' ? (
-        <StateView
-          title="장소를 불러오지 못했어요"
-          body="잠시 후 다시 시도해 주세요. 계속 안 되면 나중에 다시 확인해 주세요."
-          action={{ label: '다시 시도', onPress: places.reload }}
-        />
+        <ErrorState message={places.state.message} what="장소" onRetry={places.reload} />
       ) : (
         <View style={styles.list}>
           {shown.map((p) => (
@@ -115,8 +119,9 @@ export default function Home() {
               accessibilityRole="radio"
               accessibilityState={{ selected: sort === s.key }}
               onPress={() => {
-                setSort(s.key);
                 setSortOpen(false);
+                if (s.key === 'near' && !coords) return setAskLocation(true);
+                setSort(s.key);
               }}
               style={styles.option}
             >
@@ -124,6 +129,37 @@ export default function Home() {
               {sort === s.key ? <Text variant="handLabel">✓</Text> : null}
             </Pressable>
           ))}
+        </View>
+      </Modal>
+
+      <Modal visible={askLocation} transparent animationType="slide" onRequestClose={() => setAskLocation(false)}>
+        <Pressable style={styles.dim} onPress={() => setAskLocation(false)} accessibilityLabel="닫기" />
+        <View style={styles.sheet}>
+          <Text variant="handTitle">내 위치를 알려 주실래요?</Text>
+          <Text color={color.textMuted}>가까운 장소부터 보여 드리려고 해요. 위치는 저장하지 않아요.</Text>
+          <View style={styles.sheetActions}>
+            <Pressable onPress={() => setAskLocation(false)} accessibilityRole="button" style={[styles.sheetBtn, { backgroundColor: color.white }]}>
+              <Text variant="handLabel">나중에</Text>
+            </Pressable>
+            <Pressable
+              onPress={async () => {
+                setAskLocation(false);
+                try {
+                  const perm = await Location.requestForegroundPermissionsAsync();
+                  if (perm.status !== 'granted') return;
+                  const pos = await Location.getCurrentPositionAsync({});
+                  setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+                  setSort('near');
+                } catch {
+                  // 위치를 못 얻으면 가나다순 그대로 둔다
+                }
+              }}
+              accessibilityRole="button"
+              style={[styles.sheetBtn, { backgroundColor: color.sky300 }]}
+            >
+              <Text variant="handLabel">허용</Text>
+            </Pressable>
+          </View>
         </View>
       </Modal>
     </Screen>
@@ -174,5 +210,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },
+  sheetActions: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  sheetBtn: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border },
   option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

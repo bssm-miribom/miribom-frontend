@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Logo } from '@/components/Logo';
 import { PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
+import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
@@ -44,11 +45,7 @@ export default function Search() {
       {result.state.status === 'loading' ? (
         <StateView title="찾는 중이에요" />
       ) : result.state.status === 'error' ? (
-        <StateView
-          title="검색하지 못했어요"
-          body="잠시 후 다시 시도해 주세요."
-          action={{ label: '다시 시도', onPress: result.reload }}
-        />
+        <ErrorState message={result.state.message} what="검색 결과" onRetry={result.reload} />
       ) : result.state.data.length === 0 ? (
         <StateView
           title="찾는 장소가 없어요"

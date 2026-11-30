@@ -11,10 +11,13 @@ export function monthDay(date: string) {
   return `${Number(m)}월 ${Number(d)}일`;
 }
 
-/** "2026-09-21T07:00:00+09:00" → "09.21 07:00" (문자열 그대로 자른다. 기기 시간대 영향 없음) */
+/** "2026-09-21T07:00:00+09:00" → "09.21 07:00" (항상 한국 시간으로 바꿔 보여 준다. 서버가 UTC로 줘도 맞다) */
 export function judgeTime(iso: string) {
-  const m = iso.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
-  return m ? `${m[1]}.${m[2]} ${m[3]}:${m[4]}` : '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+  const v = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${v('month')}.${v('day')} ${v('hour') === '24' ? '00' : v('hour')}:${v('minute')}`;
 }
 
 export function formatDistance(meters: number) {
