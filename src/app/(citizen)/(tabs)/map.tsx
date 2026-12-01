@@ -30,6 +30,8 @@ function shortDate(date: string) {
 export default function MapTab() {
   const { width } = useWindowDimensions();
   const pad = screenPadding(width);
+  // 지도 위에 얹히는 것들(날짜 선택, 범례, 안내)은 양옆을 더 좁게 붙인다
+  const edge = 16;
   const [day, setDay] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(true);
@@ -60,7 +62,7 @@ export default function MapTab() {
   return (
     <View style={styles.root}>
       <TopBar />
-      <View style={{ paddingTop: 8, paddingHorizontal: pad, backgroundColor: paper.bg }}>
+      <View style={{ paddingTop: 8, paddingHorizontal: edge, backgroundColor: paper.bg }}>
         <ViewBanner />
         <View style={styles.seg} accessibilityRole="tablist">
           {DAYS.map((i) => {
@@ -91,7 +93,7 @@ export default function MapTab() {
       ) : (
         <View style={styles.mapWrap}>
           <CrowdMap points={points} selectedId={selected} onSelect={setSelected} bottomInset={selected ? 200 : 0} />
-          <View style={[styles.legend, { left: pad }]} accessibilityLabel="범례">
+          <View style={[styles.legend, { left: edge }]} accessibilityLabel="범례">
             {(['free', 'normal', 'busy', 'very_busy'] as const).map((k) => (
               <View key={k} style={styles.legendItem}>
                 <View style={[styles.legendDot, { backgroundColor: crowdColor[k].bar }]} />
@@ -124,7 +126,7 @@ export default function MapTab() {
               onPress={() => setNoteOpen(false)}
               accessibilityRole="button"
               accessibilityLabel="안내 닫기"
-              style={({ hovered }: { hovered?: boolean }) => [styles.note, { left: pad, right: pad }, hovered && styles.noteHover]}
+              style={({ hovered }: { hovered?: boolean }) => [styles.note, { left: edge, right: edge }, hovered && styles.noteHover]}
             >
               <Text variant="caption" color={color.textMuted} style={styles.flex}>예측에 기반한 추정치이며 실제와 다를 수 있어요.</Text>
               <Text variant="caption" color={color.gray400}>✕</Text>
