@@ -136,6 +136,25 @@ export type PlaceWithAliases = Place & { aliases: string[] };
 
 export type ChecklistSummary = { id: number; done: number; total: number };
 
+/** 단계별 이름·대책·판정 기준 (포스터 문구와 같음) */
+export type AlertGuide = {
+  stage: Stage;
+  number: number | null;
+  name: string;
+  action: string;
+  criterion: string;
+  /** 대응 점검표 기본 항목 */
+  items: string[];
+};
+
+export type AlertCriteria = {
+  limit_per_m2: number;
+  rule: string;
+  density: string;
+  stages: AlertGuide[];
+  other: AlertGuide[];
+};
+
 export type PlaceDetail = {
   meta: JudgeMeta;
   place: PlaceWithAliases;
@@ -165,6 +184,8 @@ export type PlaceDetail = {
   checklist?: ChecklistSummary | null;
   /** 사람이 정한 대응 수준 */
   response_level?: ResponseLevel | null;
+  /** 현재 단계의 대책·기준 */
+  guide?: AlertGuide;
   weather_source?: string;
 };
 
