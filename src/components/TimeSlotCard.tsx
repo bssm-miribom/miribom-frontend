@@ -31,6 +31,7 @@ export function TimeSlotCard({ day }: { day: TimeSlotDay }) {
         <Text variant="bodySmall" color={color.textMuted}>막대는 하루 중 도착이 몰리는 정도예요.</Text>
       )}
 
+      <View style={styles.chartWrap}>
       <View style={styles.chart}>
         {day.slots.map((s) => {
           const c = crowdColor[s.crowd];
@@ -38,11 +39,19 @@ export function TimeSlotCard({ day }: { day: TimeSlotDay }) {
             <View key={s.slot} style={styles.col} accessibilityLabel={`${s.label} ${crowdName[s.crowd]}`}>
               <Text variant="caption" color={c.text} style={styles.level}>{crowdName[s.crowd]}</Text>
               <View style={[styles.bar, { height: Math.max(12, (s.share / maxShare) * BAR_MAX), backgroundColor: c.bar }]} />
-              <Text variant="bodySmall" style={styles.name}>{s.label}</Text>
-              <Text variant="caption" color={color.textMuted}>{s.start.slice(0, 2)}–{s.end.slice(0, 2)}</Text>
             </View>
           );
         })}
+      </View>
+      <View style={styles.baseline} />
+      </View>
+      <View style={styles.labels}>
+        {day.slots.map((s) => (
+          <View key={s.slot} style={styles.labelCol}>
+            <Text variant="bodySmall" style={styles.name}>{s.label}</Text>
+            <Text variant="caption" color={color.textMuted}>{s.start.slice(0, 2)}–{s.end.slice(0, 2)}</Text>
+          </View>
+        ))}
       </View>
 
       <View style={styles.legend}>
@@ -60,11 +69,15 @@ export function TimeSlotCard({ day }: { day: TimeSlotDay }) {
 const styles = StyleSheet.create({
   card: { marginTop: 12, padding: 16, gap: 4, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
   line: { marginTop: 4 },
-  chart: { marginTop: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
+  chartWrap: { marginTop: 16 },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   level: { fontWeight: '700', marginBottom: 4 },
   bar: { width: 40, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
-  name: { marginTop: 6, fontWeight: '700' },
+  baseline: { height: 1, backgroundColor: color.gray200 },
+  labels: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  labelCol: { flex: 1, alignItems: 'center' },
+  name: { marginTop: 8, fontWeight: '700' },
   legend: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 12, height: 12, borderRadius: 6 },
