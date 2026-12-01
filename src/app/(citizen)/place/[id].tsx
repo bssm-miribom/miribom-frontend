@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
   title: { flex: 1 },
-  share: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
+  share: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
   summary: { marginTop: 16 },
   card: { marginTop: 12, padding: 16, gap: 12, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
