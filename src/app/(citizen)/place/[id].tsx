@@ -28,7 +28,7 @@ function DayRow({ day, index }: { day: CrowdDay; index: number }) {
       </View>
       <View style={styles.cells}>
         {[1, 2, 3].map((n) => (
-          <View key={n} style={[styles.cell, { backgroundColor: n <= filled ? c.bar : color.gray100 }]} />
+          <View key={n} style={[styles.cell, n < 3 && styles.cellLine, { backgroundColor: n <= filled ? c.bar : color.gray100 }]} />
         ))}
       </View>
       <Text variant="bodySmall" color={c.text} style={styles.dayLabel}>
@@ -142,9 +142,10 @@ const styles = StyleSheet.create({
   card: { marginTop: 12, padding: 16, gap: 12, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dayName: { width: 64 },
-  // 칸을 떼어 두지 않고 한 줄로 붙인 게이지
+  // 칸을 떼어 두지 않고 얇은 흰 선으로만 나눈 게이지
   cells: { flex: 1, flexDirection: 'row', height: 16, borderRadius: 8, overflow: 'hidden' },
   cell: { flex: 1 },
+  cellLine: { borderRightWidth: 1.5, borderRightColor: color.white },
   dayLabel: { width: 52, textAlign: 'right' },
   recommend: { marginTop: 12, padding: 16, gap: 4, backgroundColor: color.sky50, borderRadius: radius.lg },
   note: { marginTop: 16 },
