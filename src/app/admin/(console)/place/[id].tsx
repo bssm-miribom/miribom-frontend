@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { AlertGuideCard } from '@/components/admin/AlertGuideCard';
 import { BottleneckModal } from '@/components/admin/BottleneckModal';
 import { ResponseModal } from '@/components/admin/ResponseModal';
 import { StageBadge } from '@/components/admin/StageBadge';
@@ -163,6 +164,7 @@ function Detail({ d, canEdit, canReport, onEditBottleneck, onReport }: { d: Plac
           );
         })}
       </Card>
+      <AlertGuideCard current={d.stage} />
     </View>
   );
 
@@ -179,7 +181,7 @@ function Detail({ d, canEdit, canReport, onEditBottleneck, onReport }: { d: Plac
           <Text style={[styles.big, { color: over ? stageColor.stage3.text : color.navy900 }]}>{density === null ? '–' : density.toFixed(1)}</Text>
           {density === null ? null : <Text variant="bodySmall" color={color.textMuted}>명/㎡</Text>}
           <Text variant="caption" color={over ? stageColor.stage3.text : color.textMuted} style={styles.bigNote}>
-            {density === null ? '값이 빠져 계산하지 못했습니다' : over ? '경계 기준 초과' : '경계 기준 이하'}
+            {density === null ? '값이 빠져 계산하지 못했습니다' : over ? '위험 기준 초과' : '위험 기준 이하'}
           </Text>
         </View>
         {density === null ? null : <Gauge density={density} limit={limit} over={over} />}

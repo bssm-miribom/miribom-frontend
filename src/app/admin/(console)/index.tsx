@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { AlertGuideCard } from '@/components/admin/AlertGuideCard';
 import { AliasModal } from '@/components/admin/AliasModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { CrowdMap } from '@/components/CrowdMap';
@@ -21,10 +22,10 @@ const BAR_MAX = 6;
 
 function summarySentence(s: Dashboard['summary']) {
   const parts: string[] = [];
-  if (s.stage3) parts.push(`경계 ${s.stage3}곳`);
-  if (s.stage2) parts.push(`주의 ${s.stage2}곳`);
-  if (!parts.length) return s.stage1 ? `내일 관심 ${s.stage1}곳이 예상됩니다. 경계·주의 장소는 없습니다.` : '내일 급상승이 예상되는 장소는 없습니다.';
-  return `내일 ${parts.join(', ')}이 예상됩니다.${s.stage3 ? ' 경계 장소의 대응 수준을 정해 주십시오.' : ''}`;
+  if (s.stage3) parts.push(`위험 밀집 ${s.stage3}곳`);
+  if (s.stage2) parts.push(`혼잡 예상 ${s.stage2}곳`);
+  if (!parts.length) return s.stage1 ? `내일 관심 급증 ${s.stage1}곳이 있습니다. 혼잡 예상·위험 밀집 장소는 없습니다.` : '내일 급상승이 예상되는 장소는 없습니다.';
+  return `내일 ${parts.join(', ')}이 예상됩니다.${s.stage3 ? ' 위험 밀집 장소의 대응 수준을 정해 주십시오.' : ''}`;
 }
 
 function Row({ place, view }: { place: DashboardPlace; view: Record<string, string> }) {
@@ -204,6 +205,7 @@ export default function AlertDashboard() {
             ) : null}
           </View>
         )}
+        <AlertGuideCard />
       </>
     );
   }
@@ -290,7 +292,7 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   thead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
-  colStage: { width: 96 },
+  colStage: { width: 124 },
   colPlace: { flex: 1, minWidth: 120, gap: 4 },
   colBar: { width: 80 },
   colDensity: { width: 100 },
