@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { AdminIcon } from '@/components/admin/AdminIcon';
 import { AdminPage, Empty, Panel } from '@/components/admin/AdminPage';
 import { PlaceEditModal } from '@/components/admin/PlaceEditModal';
 import { Text } from '@/components/Text';
@@ -65,13 +66,17 @@ export default function Places() {
         {list.state.status === 'error' ? <Empty>{`장소를 불러오지 못했습니다. ${list.state.message}`}</Empty> : null}
         {list.state.status === 'ready'
           ? list.state.data.map((p) => (
-              <View key={p.id} style={styles.row}>
+              <Pressable
+                key={p.id}
+                onPress={() => setEditing(p)}
+                accessibilityRole="button"
+                accessibilityLabel={`${p.name} 수정`}
+                style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.row, (pressed || hovered) && styles.rowOn]}
+              >
                 <Text variant="name" style={styles.flex}>{p.name}</Text>
                 <Text variant="caption" color={color.textMuted}>{p.district}{p.aliases.length ? ` · ${p.aliases.join(', ')}` : ''}</Text>
-                <Pressable onPress={() => setEditing(p)} accessibilityRole="button" accessibilityLabel={`${p.name} 수정`} style={styles.editBtn}>
-                  <Text variant="caption" color={color.sky700} style={styles.bold}>수정</Text>
-                </Pressable>
-              </View>
+                <AdminIcon name="chevronRight" size={16} tint={color.gray400} />
+              </Pressable>
             ))
           : null}
       </Panel>
@@ -82,11 +87,10 @@ export default function Places() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bold: { fontWeight: '700' },
-  editBtn: { minHeight: 36, minWidth: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexGrow: 1, flexBasis: 220, gap: 4 },
   input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200 },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginHorizontal: -8, borderTopWidth: 1, borderTopColor: color.gray200, borderRadius: adminRadius.md },
+  rowOn: { backgroundColor: color.sky50 },
 });
