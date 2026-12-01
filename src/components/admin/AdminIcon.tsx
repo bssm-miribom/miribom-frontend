@@ -2,10 +2,10 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { color } from '@/theme/tokens';
 
-export type AdminIconName = 'dashboard' | 'replay' | 'alias' | 'notice' | 'place' | 'bell' | 'status' | 'logout' | 'chevronLeft' | 'chevronRight';
+export type AdminIconName = 'dashboard' | 'replay' | 'alias' | 'notice' | 'place' | 'bell' | 'status' | 'logout' | 'chevronLeft' | 'chevronRight' | 'star';
 
 // 관리자 메뉴 아이콘 (24px 선 아이콘, 사이드바 접힘 상태에서도 쓴다)
-export function AdminIcon({ name, size = 18, tint = color.navy900 }: { name: AdminIconName; size?: number; tint?: string }) {
+export function AdminIcon({ name, size = 18, tint = color.navy900, filled = false }: { name: AdminIconName; size?: number; tint?: string; filled?: boolean }) {
   const p = { stroke: tint, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -50,6 +50,9 @@ export function AdminIcon({ name, size = 18, tint = color.navy900 }: { name: Adm
       ) : null}
       {name === 'status' ? (
         <Path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" {...p} />
+      ) : null}
+      {name === 'star' ? (
+        <Path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" {...p} fill={filled ? tint : 'none'} />
       ) : null}
       {name === 'chevronRight' ? <Path d="m9 18 6-6-6-6" {...p} /> : null}
       {name === 'chevronLeft' ? <Path d="m15 18-6-6 6-6" {...p} /> : null}

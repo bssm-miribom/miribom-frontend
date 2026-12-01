@@ -83,7 +83,10 @@ export function Sidebar({ account, compact, rail }: { account: Account; compact?
           <Text variant="caption" color={color.textMuted} style={styles.menuTitle}>즐겨찾기 장소</Text>
           {favorites.map((f) => (
             <Pressable key={f.id} onPress={() => router.navigate({ pathname: '/admin/place/[id]', params: { id: f.id } })} accessibilityRole="link" style={styles.item}>
-              <Text variant="bodySmall">★ {f.name}</Text>
+              <View style={styles.itemMain}>
+                <AdminIcon name="star" size={16} tint={color.sky500} filled />
+                <Text variant="bodySmall">{f.name}</Text>
+              </View>
             </Pressable>
           ))}
         </View>

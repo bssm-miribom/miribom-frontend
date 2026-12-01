@@ -277,7 +277,10 @@ export default function PlaceDetailScreen() {
             <View style={styles.titleGroup}>
               <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
               <Pressable onPress={() => toggleFavorite({ id: d.place.id, name: d.place.name })} accessibilityRole="button" accessibilityState={{ selected: favorites.some((f) => f.id === d.place.id) }} style={styles.fav}>
-                <Text variant="name">{favorites.some((f) => f.id === d.place.id) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기'}</Text>
+                <View style={styles.favRow}>
+                  <AdminIcon name="star" size={18} tint={color.sky500} filled={favorites.some((f) => f.id === d.place.id)} />
+                  <Text variant="name">즐겨찾기</Text>
+                </View>
               </Pressable>
               {session?.account.org_type === 'city' && !d.meta.replay && !d.meta.scenario ? (
                 <Pressable onPress={() => setAsking(true)} accessibilityRole="button" style={styles.ask}>
@@ -302,6 +305,7 @@ export default function PlaceDetailScreen() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
   back: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
+  favRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   badgeCenter: { alignSelf: 'center' },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
