@@ -233,9 +233,9 @@ export default function AlertDashboard() {
               onPress={() => router.setParams(special ? { judge_day: undefined, replay: undefined, scenario: undefined } : { judge_day: DEMO_CASE.day, replay: '1' })}
               accessibilityRole="button"
               accessibilityState={{ selected: special }}
-              style={[styles.aliasBtn, special && { backgroundColor: '#FCEFD2' }]}
+              style={[styles.btn, styles.btnSoft, special && styles.btnAmber]}
             >
-              <Text variant="bodySmall" style={styles.bold}>{special ? '오늘 판정으로' : `시연: ${DEMO_CASE.label} 보기`}</Text>
+              <Text variant="bodySmall" color={special ? '#8A5A00' : color.sky700} style={styles.bold}>{special ? '오늘 판정으로' : `시연: ${DEMO_CASE.label} 보기`}</Text>
             </Pressable>
           ) : null}
           {session?.account.org_type === 'city' && !special ? (
@@ -251,14 +251,14 @@ export default function AlertDashboard() {
                 }
               }}
               accessibilityRole="button"
-              style={styles.aliasBtn}
+              style={[styles.btn, styles.btnLine]}
             >
               <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오'}</Text>
             </Pressable>
           ) : null}
           {session?.account.org_type === 'city' && !special ? (
-            <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={styles.aliasBtn}>
-              <Text variant="bodySmall" style={styles.bold}>별칭 등록</Text>
+            <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={[styles.btn, styles.btnMain]}>
+              <Text variant="bodySmall" color={color.white} style={styles.bold}>별칭 등록</Text>
             </Pressable>
           ) : null}
         </View>
@@ -277,7 +277,11 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   titleLeft: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  aliasBtn: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
+  btn: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1 },
+  btnMain: { backgroundColor: color.navy900, borderColor: color.navy900 },
+  btnLine: { backgroundColor: color.white, borderColor: '#C9D0D8' },
+  btnSoft: { backgroundColor: color.sky50, borderColor: color.sky50 },
+  btnAmber: { backgroundColor: '#FCEFD2', borderColor: '#FCEFD2' },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: adminRadius.sm, backgroundColor: color.gray100 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summary: { fontSize: 15, lineHeight: 24 },
