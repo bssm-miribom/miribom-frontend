@@ -158,12 +158,12 @@ export default function Replay() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 24, gap: 12 },
-  cols: { gap: 16, marginTop: 4 },
-  colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  page: { padding: 24, gap: 12, flexGrow: 1 },
+  cols: { gap: 16, marginTop: 4, flexGrow: 1 },
+  colsWide: { flexDirection: 'row', alignItems: 'stretch' },
   col: { gap: 16 },
   main: { flex: 1, minWidth: 0 },
-  side: { width: 360 },
+  side: { width: 360, alignSelf: 'flex-start' },
   card: { padding: 20, gap: 8, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
@@ -179,5 +179,5 @@ const styles = StyleSheet.create({
   tbody: { minHeight: 48, borderTopWidth: 1, borderTopColor: color.gray200 },
   cell: { flex: 1 },
   cPlace: { flex: 1.3 },
-  empty: { padding: 48, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.gray400, backgroundColor: color.gray50 },
+  empty: { flex: 1, justifyContent: 'center', padding: 48, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.gray400, backgroundColor: color.gray50 },
 });
