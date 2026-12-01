@@ -227,47 +227,51 @@ export default function AlertDashboard() {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.titleRow}>
-        <Text variant="display" accessibilityRole="header">경보 대시보드</Text>
-        {meta ? (
-          <View style={styles.chip}>
-            <Text variant="caption" color={color.textMuted}>
-              {judgeTime(meta.generated_at)} 판정{nextRun ? `, 다음 판정 ${nextRun}` : ''}
-            </Text>
-          </View>
-        ) : null}
-        {session?.account.org_type === 'city' ? (
-          <Pressable
-            onPress={() => router.setParams(special ? { judge_day: undefined, replay: undefined, scenario: undefined } : { judge_day: DEMO_CASE.day, replay: '1' })}
-            accessibilityRole="button"
-            accessibilityState={{ selected: special }}
-            style={[styles.aliasBtn, special && { backgroundColor: '#FCEFD2' }]}
-          >
-            <Text variant="bodySmall" style={styles.bold}>{special ? '오늘 판정으로' : `시연: ${DEMO_CASE.label} 보기`}</Text>
-          </Pressable>
-        ) : null}
-        {session?.account.org_type === 'city' && !special ? (
-          <Pressable
-            disabled={scenarioBusy}
-            onPress={async () => {
-              setScenarioBusy(true);
-              try {
-                const d = await runScenario();
-                router.setParams({ scenario: d.meta.scenario?.key, judge_day: undefined, replay: undefined });
-              } finally {
-                setScenarioBusy(false);
-              }
-            }}
-            accessibilityRole="button"
-            style={styles.aliasBtn}
-          >
-            <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오 (실제 데이터 아님)'}</Text>
-          </Pressable>
-        ) : null}
-        {session?.account.org_type === 'city' && !special ? (
-          <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={styles.aliasBtn}>
-            <Text variant="bodySmall" style={styles.bold}>별칭 등록</Text>
-          </Pressable>
-        ) : null}
+        <View style={styles.titleLeft}>
+          <Text variant="display" accessibilityRole="header">경보 대시보드</Text>
+          {meta ? (
+            <View style={styles.chip}>
+              <Text variant="caption" color={color.textMuted}>
+                {judgeTime(meta.generated_at)} 판정{nextRun ? `, 다음 판정 ${nextRun}` : ''}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.actions}>
+          {session?.account.org_type === 'city' ? (
+            <Pressable
+              onPress={() => router.setParams(special ? { judge_day: undefined, replay: undefined, scenario: undefined } : { judge_day: DEMO_CASE.day, replay: '1' })}
+              accessibilityRole="button"
+              accessibilityState={{ selected: special }}
+              style={[styles.aliasBtn, special && { backgroundColor: '#FCEFD2' }]}
+            >
+              <Text variant="bodySmall" style={styles.bold}>{special ? '오늘 판정으로' : `시연: ${DEMO_CASE.label} 보기`}</Text>
+            </Pressable>
+          ) : null}
+          {session?.account.org_type === 'city' && !special ? (
+            <Pressable
+              disabled={scenarioBusy}
+              onPress={async () => {
+                setScenarioBusy(true);
+                try {
+                  const d = await runScenario();
+                  router.setParams({ scenario: d.meta.scenario?.key, judge_day: undefined, replay: undefined });
+                } finally {
+                  setScenarioBusy(false);
+                }
+              }}
+              accessibilityRole="button"
+              style={styles.aliasBtn}
+            >
+              <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오 (실제 데이터 아님)'}</Text>
+            </Pressable>
+          ) : null}
+          {session?.account.org_type === 'city' && !special ? (
+            <Pressable onPress={() => setAliasOpen(true)} accessibilityRole="button" style={styles.aliasBtn}>
+              <Text variant="bodySmall" style={styles.bold}>별칭 등록</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       {body}
       {aliasOpen ? <AliasModal onClose={(created) => { setAliasOpen(false); if (created) dash.reload(); }} /> : null}
@@ -281,6 +285,8 @@ export default function AlertDashboard() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  titleLeft: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: adminRadius.sm, backgroundColor: color.gray100 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
