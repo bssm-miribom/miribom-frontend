@@ -27,23 +27,6 @@ function summarySentence(s: Dashboard['summary']) {
   return `내일 ${parts.join(', ')}이 예상됩니다.${s.stage3 ? ' 경계 장소의 대응 수준을 정해 주십시오.' : ''}`;
 }
 
-function SummaryCard({ stage, label, count }: { stage: Stage; label: string; count: number }) {
-  const c = stageColor[stage];
-  const strong = stage === 'stage3' && count > 0;
-  return (
-    <View style={[styles.sumCard, strong && { backgroundColor: c.bg }]}>
-      <View style={styles.sumHead}>
-        <View style={[styles.sumDot, { backgroundColor: c.fill }]} />
-        <Text variant="caption" color={c.text} style={styles.bold}>{label}</Text>
-      </View>
-      <View style={styles.sumValue}>
-        <Text variant="display">{count}</Text>
-        <Text variant="bodySmall" color={color.textMuted}> 곳</Text>
-      </View>
-    </View>
-  );
-}
-
 function Row({ place, view }: { place: DashboardPlace; view: Record<string, string> }) {
   const c = stageColor[place.stage];
   const density = place.d1?.density_mid ?? null;
@@ -110,6 +93,7 @@ export default function AlertDashboard() {
   const nextRun = !special && typeof nextIso === 'string' ? judgeTime(nextIso) : '';
   const dash = useAsync(() => getDashboard(query), `dashboard|${params.judge_day ?? ''}|${params.replay ?? ''}|${params.scenario ?? ''}`);
   const [all, setAll] = useState(false);
+  const [listOpen, setListOpen] = useState(true);
   const session = useSession();
   const [aliasOpen, setAliasOpen] = useState(false);
 
@@ -144,13 +128,16 @@ export default function AlertDashboard() {
         {meta.stale ? (
           <View style={[styles.banner, styles.bannerYellow]}><Text variant="bodySmall" color="#8A5A00">자료 수집이 지연되어 최신 판정이 아닐 수 있습니다.</Text></View>
         ) : null}
-        <Text style={styles.summary}>{summarySentence(summary)}</Text>
-
-        <View style={styles.sumRow}>
-          <SummaryCard stage="stage3" label="3단계 경계" count={summary.stage3} />
-          <SummaryCard stage="stage2" label="2단계 주의" count={summary.stage2} />
-          <SummaryCard stage="stage1" label="1단계 관심" count={summary.stage1} />
-          <SummaryCard stage="pending" label="판정 보류" count={summary.pending} />
+        <View style={styles.summaryRow}>
+          <Text style={styles.summary}>{summarySentence(summary)}</Text>
+          <View style={styles.counts}>
+            {(['stage3', 'stage2', 'stage1', 'pending'] as const).map((st) => (
+              <View key={st} style={styles.countItem}>
+                <StageBadge stage={st} />
+                <Text variant="bodySmall" style={styles.bold}>{summary[st]}곳</Text>
+              </View>
+            ))}
+          </View>
         </View>
 
         {places.length === 0 ? (
@@ -160,35 +147,61 @@ export default function AlertDashboard() {
           </View>
         ) : (
           <View style={[styles.panels, wide && styles.panelsWide]}>
-            <View style={[styles.card, wide && styles.listCard]}>
-              <View style={styles.cardHead}>
-                <Text variant="name">우선 대응 목록 <Text variant="caption" color={color.textMuted}>내일 예상 기준 (추정치)</Text></Text>
-                {places.length > VISIBLE_ROWS ? (
-                  <Pressable onPress={() => setAll((v) => !v)} accessibilityRole="button">
-                    <Text variant="caption" color={color.sky700}>{all ? '접기' : `모두 보기 (${places.length})`}</Text>
-                  </Pressable>
-                ) : null}
+            <View style={[styles.mapCard, wide ? styles.mapCardWide : styles.mapCardNarrow]}>
+              <CrowdMap
+                points={places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } }))}
+                selectedId={null}
+                onSelect={(id) => router.push({ pathname: '/admin/place/[id]', params: { id, ...viewParams } })}
+              />
+              <View style={styles.mapInfo} pointerEvents="none">
+                <Text variant="name">급상승 장소 지도</Text>
+                <Text variant="caption" color={color.textMuted}>핀을 누르면 장소 상세로 가요</Text>
               </View>
-              <View style={styles.thead}>
-                <Text variant="caption" color={color.textMuted} style={styles.colStage}>단계</Text>
-                <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
-                <View style={styles.colBar} />
-                <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
-                <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>기준 초과일</Text>
-                <View style={{ width: 8 }} />
+              <View style={styles.legend} pointerEvents="none">
+                <Text variant="caption" style={styles.bold}>위험 단계</Text>
+                {(['stage1', 'stage2', 'stage3'] as Stage[]).map((st) => (
+                  <View key={st} style={styles.legendRow}>
+                    <View style={[styles.legendDot, { backgroundColor: stageColor[st].fill }]} />
+                    <Text variant="caption">{st === 'stage1' ? '1단계' : st === 'stage2' ? '2단계' : '3단계'} {stageName[st]}</Text>
+                  </View>
+                ))}
               </View>
-              {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
+              {wide && !listOpen ? (
+                <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" accessibilityLabel="급상승 장소 펼치기" style={styles.listChip}>
+                  <Text variant="bodySmall" color={color.white} style={styles.bold}>급상승 장소</Text>
+                  <Text variant="caption" color={stageColor.stage3.text} style={styles.chipCount}>{places.length}곳</Text>
+                  <Text variant="name" color={color.white}>‹</Text>
+                </Pressable>
+              ) : null}
             </View>
-            <View style={[styles.card, wide && styles.mapCard]}>
-              <Text variant="name" style={styles.mapTitle}>급상승 장소 위치</Text>
-              <View style={styles.map}>
-                <CrowdMap
-                  points={places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } }))}
-                  selectedId={null}
-                  onSelect={(id) => router.push({ pathname: '/admin/place/[id]', params: { id, ...viewParams } })}
-                />
+            {!wide || listOpen ? (
+              <View style={[styles.card, wide && styles.listCard]}>
+                <View style={styles.cardHead}>
+                  <Text variant="name">급상승 장소 <Text variant="caption" color={color.textMuted}>내일 예상 기준 (추정치)</Text></Text>
+                  <View style={styles.headRight}>
+                    {places.length > VISIBLE_ROWS ? (
+                      <Pressable onPress={() => setAll((v) => !v)} accessibilityRole="button">
+                        <Text variant="caption" color={color.sky700}>{all ? '접기' : `모두 보기 (${places.length})`}</Text>
+                      </Pressable>
+                    ) : null}
+                    {wide ? (
+                      <Pressable onPress={() => setListOpen(false)} accessibilityRole="button" accessibilityLabel="급상승 장소 접기" style={styles.collapseBtn}>
+                        <Text variant="name" color={color.gray500}>›</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
+                <View style={styles.thead}>
+                  <Text variant="caption" color={color.textMuted} style={styles.colStage}>단계</Text>
+                  <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
+                  <View style={styles.colBar} />
+                  <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
+                  <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>기준 초과일</Text>
+                  <View style={{ width: 8 }} />
+                </View>
+                {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
               </View>
-            </View>
+            ) : null}
           </View>
         )}
       </>
@@ -255,17 +268,25 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: color.gray100 },
+  summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summary: { fontSize: 15, lineHeight: 24 },
-  sumRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  sumCard: { flexGrow: 1, flexBasis: 160, padding: 16, gap: 8, borderRadius: radius.lg },
-  sumHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sumDot: { width: 8, height: 8, borderRadius: 2 },
-  sumValue: { flexDirection: 'row', alignItems: 'baseline' },
+  counts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
+  countItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   panels: { gap: 16 },
   panelsWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
-  listCard: { flex: 1, minWidth: 0 },
-  mapCard: { width: 380 },
+  card: { borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
+  listCard: { width: 572 },
+  mapCard: { borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.sky50, overflow: 'hidden' },
+  mapCardWide: { flex: 1, minWidth: 0, height: 680 },
+  mapCardNarrow: { height: 420 },
+  mapInfo: { position: 'absolute', top: 16, left: 16, gap: 2, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  legend: { position: 'absolute', left: 16, bottom: 28, gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  listChip: { position: 'absolute', top: 16, right: 64, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: color.navy900 },
+  chipCount: { paddingHorizontal: 6, borderRadius: radius.sm, backgroundColor: stageColor.stage3.bg, overflow: 'hidden', fontWeight: '700' },
+  headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: color.gray200 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   thead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
@@ -285,12 +306,9 @@ const styles = StyleSheet.create({
   right: { textAlign: 'right' },
   center: { textAlign: 'center' },
   bold: { fontWeight: '700' },
-  map: { height: 300, marginHorizontal: 16, borderRadius: radius.md, backgroundColor: color.sky50, overflow: 'hidden' },
   pin: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.full, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
   pinStrong: { borderColor: color.navy900, borderWidth: 2 },
   pinDot: { width: 8, height: 8, borderRadius: 2 },
-  mapTitle: { padding: 16, paddingBottom: 8 },
-  mapNote: { padding: 16 },
   banner: { padding: 12, borderRadius: radius.md },
   bannerSky: { backgroundColor: color.sky50 },
   bannerYellow: { backgroundColor: '#FCEFD2' },
