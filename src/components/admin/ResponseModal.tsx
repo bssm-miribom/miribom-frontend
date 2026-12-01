@@ -3,9 +3,9 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { StageBadge } from '@/components/admin/StageBadge';
 import { Text } from '@/components/Text';
-import { putResponse, type PlaceDetail, type ResponseLevel, type ResponseResult } from '@/lib/api';
+import { useAsync } from '@/hooks/useAsync';
+import { getResponseTargets, putResponse, type PlaceDetail, type ResponseLevel, type ResponseResult } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
-import { orgsForDistrict } from '@/lib/orgs';
 import { color, font, radius } from '@/theme/tokens';
 
 const LEVELS: { key: ResponseLevel; label: string }[] = [
@@ -21,8 +21,23 @@ const SENT_LABEL: Record<string, string> = { sent: '발송됨', dry_run: '기록
 const LEVEL_LABEL: Record<ResponseLevel, string> = { none: '없음', stage1: '1단계', stage2: '2단계', stage3: '3단계' };
 
 // A3+ 조치 요청 창(부산시만): 대응 수준 + 요청할 기관 + 메모 → 알림 발송과 점검표 생성
+type OrgOption = { code: string; label: string };
+
+// 기관 목록을 서버에서 받아 온 뒤 양식을 연다
 export function ResponseModal({ detail, onClose }: { detail: PlaceDetail; onClose: (sent: boolean) => void }) {
-  const orgs = orgsForDistrict(detail.place.district);
+  const targets = useAsync(() => getResponseTargets(detail.place.id), `targets|${detail.place.id}`);
+  if (targets.state.status === 'loading') {
+    return (
+      <Modal visible transparent animationType="fade" onRequestClose={() => onClose(false)}>
+        <View style={styles.dim}><Text color={color.white}>기관 목록을 불러오는 중입니다</Text></View>
+      </Modal>
+    );
+  }
+  const orgs: OrgOption[] = targets.state.status === 'ready' ? targets.state.data.map((t) => ({ code: t.org, label: t.name })) : [];
+  return <ResponseForm detail={detail} orgs={orgs} onClose={onClose} />;
+}
+
+function ResponseForm({ detail, orgs, onClose }: { detail: PlaceDetail; orgs: OrgOption[]; onClose: (sent: boolean) => void }) {
   const initial: ResponseLevel = detail.stage === 'stage1' || detail.stage === 'stage2' || detail.stage === 'stage3' ? detail.stage : 'none';
   const [level, setLevel] = useState<ResponseLevel>(initial);
   const [picked, setPicked] = useState<string[]>(orgs.map((o) => o.code));
@@ -93,7 +108,7 @@ export function ResponseModal({ detail, onClose }: { detail: PlaceDetail; onClos
               <Text variant="caption" color={color.textMuted}>대응 수준은 경보 단계와 별개로 사람이 정하는 값입니다.</Text>
 
               <Text variant="bodySmall" style={[styles.bold, styles.gap]}>요청할 기관</Text>
-              {orgs.length === 0 ? <Text variant="caption" color={color.textMuted}>이 장소의 관할 기관을 아직 불러올 수 없습니다.</Text> : null}
+              {orgs.length === 0 ? <Text variant="caption" color={color.textMuted}>관할 기관 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주십시오.</Text> : null}
               {orgs.map((o) => (
                 <Pressable key={o.code} onPress={() => toggle(o.code)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(o.code) }} style={styles.orgRow}>
                   <View style={[styles.check, picked.includes(o.code) && styles.checkOn]}>{picked.includes(o.code) ? <Text variant="caption" color={color.white}>✓</Text> : null}</View>

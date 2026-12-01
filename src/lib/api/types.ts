@@ -24,7 +24,11 @@ export type Forecast = {
   /** 최악 시나리오 (참고용, v0.3) */
   worst?: number;
   density_worst?: number | null;
+  /** 날짜별 단계 (밀집도 중앙값 > 5 → 3단계, 상단 > 5 → 2단계) */
+  stage?: Stage;
 };
+
+export type ResponseTarget = { org: string; name: string; org_type: 'district' | 'facility' | 'police' };
 
 export type JudgeMeta = {
   judge_day: DateString;
@@ -58,6 +62,8 @@ export type ScenarioRequest = {
 /** 명세에 세부 필드가 없어서 status만 고정 */
 export type Health = {
   status: string;
+  /** 다음 정기 판정 시각 (한국시간 ISO) */
+  next_daily_run?: DateTimeString;
   [key: string]: unknown;
 };
 

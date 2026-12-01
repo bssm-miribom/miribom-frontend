@@ -15,6 +15,7 @@ import type {
   ReplayRequest,
   Run,
   ResponseRequest,
+  ResponseTarget,
   ResponseResult,
   ScenarioRequest,
 } from './types';
@@ -74,6 +75,11 @@ export function deleteNotice(id: number) {
 // A3+ 조치 요청 (부산시만). 대응 수준을 정하고 기관에 알림을 보낸다
 export function putResponse(placeId: string, body: ResponseRequest) {
   return request<ResponseResult>(`/admin/places/${encodeURIComponent(placeId)}/response`, { method: 'PUT', auth: true, body });
+}
+
+// 조치 요청을 보낼 수 있는 기관 목록 (부산시만). org 값을 request_to에 넣는다
+export function getResponseTargets(placeId: string) {
+  return request<ResponseTarget[]>(`/admin/places/${encodeURIComponent(placeId)}/response-targets`, { auth: true });
 }
 
 // 최근 판정 실행 기록 (부산시만). 재현 기록은 trigger가 replay

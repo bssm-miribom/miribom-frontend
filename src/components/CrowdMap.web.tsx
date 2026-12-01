@@ -18,10 +18,10 @@ setWorkerUrl('/maplibre-gl-worker.mjs');
 const BUSAN: [number, number] = [129.07, 35.15];
 
 function pill(p: CrowdMapProps['points'][number], selected: boolean) {
-  const c = p.crowd ? crowdColor[p.crowd] : crowdPending;
+  const c = p.tone ?? (p.crowd ? crowdColor[p.crowd] : crowdPending);
   const el = document.createElement('button');
   el.type = 'button';
-  el.setAttribute('aria-label', `${p.name}, ${p.crowd ? crowdName[p.crowd] : '준비 중'}`);
+  el.setAttribute('aria-label', `${p.name}, ${p.tag ?? (p.crowd ? crowdName[p.crowd] : '준비 중')}`);
   el.setAttribute('aria-pressed', String(selected));
   Object.assign(el.style, {
     display: 'flex',
@@ -43,7 +43,7 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
   const dot = document.createElement('span');
   Object.assign(dot.style, { width: '12px', height: '12px', borderRadius: '50%', background: c.bar, border: `1px solid ${c.text}` });
   const label = document.createElement('span');
-  label.textContent = p.name;
+  label.textContent = p.tag ? `${p.name} ${p.tag}` : p.name;
   el.append(dot, label);
   return el;
 }
