@@ -89,8 +89,8 @@ export default function ConsoleLayout() {
       {compact ? (
         <Sidebar account={session.account} compact />
       ) : (
-        <Animated.View style={{ width: sideW, overflow: 'hidden' }}>
-          <Sidebar account={session.account} rail={railLook} />
+        <Animated.View style={{ width: sideW, overflow: 'hidden', flexDirection: 'column' }}>
+          <Sidebar account={session.account} rail={railLook} fill />
         </Animated.View>
       )}
       <View style={{ flex: 1 }}>
