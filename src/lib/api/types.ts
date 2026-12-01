@@ -354,3 +354,7 @@ export type PlacePatchRequest = {
   force_watch?: boolean;
   note?: string | null;
 };
+
+// 기관별 받는 곳 (GET·PUT /admin/contacts). 경보·조치 요청 알림이 여기로 간다 (부산시만)
+export type ContactChannel = 'sms' | 'kakao' | 'email';
+export type Contact = { org: string; channel: ContactChannel; to: string };
