@@ -23,6 +23,8 @@ export const color = {
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, huge: 48 } as const;
 
 export const radius = { sm: 8, md: 12, lg: 16, full: 999 } as const;
+// 관리자 화면 모서리: 위 값의 절반 (시민 화면은 그대로)
+export const adminRadius = { sm: 4, md: 6, lg: 8, full: 999 } as const;
 
 /** 시민 모바일 좌우 여백. 360px 이하는 16 */
 export const screenPadding = (width: number) => (width <= 360 ? 16 : 24);

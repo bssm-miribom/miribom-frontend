@@ -6,11 +6,12 @@ import { Text } from '@/components/Text';
 import type { PlaceDetail } from '@/lib/api';
 import { font, color } from '@/theme/tokens';
 
-const H = 200;
+const DEFAULT_H = 200;
 const PAD = { top: 24, bottom: 28, side: 16 };
 
 // 최근 7일 추이: 막대 = 방문 의도 글 건수, 선 = 검색 급증 배수. 마지막 날 값만 라벨
-export function TrendChart({ trend }: { trend: PlaceDetail['trend'] }) {
+export function TrendChart({ trend, height = DEFAULT_H }: { trend: PlaceDetail['trend']; height?: number }) {
+  const H = height;
   const [w, setW] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
   const n = trend.length;
