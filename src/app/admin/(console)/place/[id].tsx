@@ -6,6 +6,7 @@ import { BottleneckModal } from '@/components/admin/BottleneckModal';
 import { ResponseModal } from '@/components/admin/ResponseModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { TrendChart } from '@/components/admin/TrendChart';
+import { VisitorModal } from '@/components/admin/VisitorModal';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getChecklists, getPlaceDetail, setChecklistItem, type PlaceDetail } from '@/lib/api';
@@ -124,7 +125,7 @@ function ChecklistCard({ d }: { d: PlaceDetail }) {
   );
 }
 
-function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boolean; onEditBottleneck: () => void }) {
+function Detail({ d, canEdit, canReport, onEditBottleneck, onReport }: { d: PlaceDetail; canEdit: boolean; canReport: boolean; onEditBottleneck: () => void; onReport: () => void }) {
   const { width } = useWindowDimensions();
   const wide = width >= 1200;
   const pending = d.stage === 'pending' || d.stage === 'failed';
@@ -207,6 +208,9 @@ function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boo
         ) : (
           d.actual_visitors.map((a) => <KV key={a.date} k={`${a.date.slice(5).replace('-', '.')}${a.source ? ` · ${a.source}` : ''}`} v={`${a.visitors.toLocaleString('ko-KR')}명`} />)
         )}
+        {canReport ? (
+          <Pressable onPress={onReport} accessibilityRole="button" style={styles.edit}><Text variant="name">회신 입력</Text></Pressable>
+        ) : null}
       </Section>
       <ChecklistCard d={d} />
     </View>
@@ -237,6 +241,7 @@ export default function PlaceDetailScreen() {
   const session = useSession();
   const [asking, setAsking] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const favorites = useFavorites();
 
   return (
@@ -277,8 +282,9 @@ export default function PlaceDetailScreen() {
           </View>
           {d.meta.scenario ? <View style={[styles.banner, { backgroundColor: '#FBE4DF' }]}><Text variant="bodySmall" color="#A93320">가상 시나리오 · 실제 데이터 아님. {d.meta.scenario.label}. 가정: {d.meta.scenario.assumption}</Text></View> : null}
           {d.meta.replay && !d.meta.scenario ? <View style={styles.banner}><Text variant="bodySmall" color={color.sky700}>과거 사례를 다시 계산한 결과입니다. 실제 판정이 아닙니다.</Text></View> : null}
-          <Detail d={d} canEdit={session?.account.org_type === 'city' && !d.meta.replay && !d.meta.scenario} onEditBottleneck={() => setEditing(true)} />
+          <Detail d={d} canEdit={session?.account.org_type === 'city' && !d.meta.replay && !d.meta.scenario} canReport={!d.meta.replay && !d.meta.scenario} onEditBottleneck={() => setEditing(true)} onReport={() => setReporting(true)} />
           {editing ? <BottleneckModal detail={d} onClose={(saved) => { setEditing(false); if (saved) q.reload(); }} /> : null}
+          {reporting ? <VisitorModal placeId={d.place.id} placeName={d.place.name} onClose={(saved) => { setReporting(false); if (saved) q.reload(); }} /> : null}
           {asking ? <ResponseModal detail={d} onClose={(sent) => { setAsking(false); if (sent) q.reload(); }} /> : null}
         </>
       ) : null}

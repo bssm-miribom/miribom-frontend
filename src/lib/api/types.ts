@@ -333,3 +333,24 @@ export type PlaceCreateRequest = {
   base_rest?: number | null;
   base_work?: number | null;
 };
+
+// 실측 방문객 회신 (POST /admin/places/{id}/visitors). 같은 날짜·기관 재입력은 덮어쓴다. 미래 날짜는 400
+export type VisitorRequest = {
+  date: DateString;
+  visitors: number;
+  source?: string | null;
+  note?: string | null;
+};
+
+// 장소 수정 (PATCH /admin/places/{id}, 부산시만). 보낸 값만 바뀐다
+export type PlacePatchRequest = {
+  name?: string;
+  district?: string | null;
+  lat?: number | null;
+  lon?: number | null;
+  keywords?: string[];
+  base_rest?: number | null;
+  base_work?: number | null;
+  force_watch?: boolean;
+  note?: string | null;
+};
