@@ -32,15 +32,19 @@ function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: bool
     [rail, onChange],
   );
 
+  const [hover, setHover] = useState(false);
+  const hoverProps = Platform.OS === 'web' ? ({ onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false), dataSet: { hoverfx: 'none' } } as object) : null;
+
   return (
     <View
       {...pan.panHandlers}
+      {...hoverProps}
       accessibilityRole="button"
       accessibilityLabel={rail ? '사이드바 펼치기' : '사이드바 접기'}
       style={[styles.handle, { left: (rail ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH) - 10 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}
     >
-      <View style={styles.handleLine} />
-      <View style={styles.grip}>
+      <View style={[styles.handleLine, hover && styles.handleOn]} />
+      <View style={[styles.grip, hover && styles.gripOn]}>
         <View style={styles.dot} />
         <View style={styles.dot} />
         <View style={styles.dot} />
@@ -82,5 +86,7 @@ const styles = StyleSheet.create({
   handle: { position: 'absolute', top: '50%', marginTop: -70, width: 20, height: 140, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   handleLine: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: '#C9D0D8' },
   grip: { width: 14, height: 90, borderRadius: 7, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: color.white, borderWidth: 1.5, borderColor: '#C9D0D8' },
+  handleOn: { backgroundColor: color.gray400 },
+  gripOn: { borderColor: color.gray400, backgroundColor: color.gray50 },
   dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: color.gray400 },
 });
