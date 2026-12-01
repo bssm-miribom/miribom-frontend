@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform } from 'react-native';
+import { Easing, Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { color } from '@/theme/tokens';
@@ -31,10 +31,6 @@ const SHAPES: Record<AdminIconName, Shape[]> = {
   logout: [P('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'), P('m16 17 5-5-5-5'), P('M21 12H9')],
 };
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
 // 선마다 시간차(0.09초)를 두고 0.45초 동안 그려진다. 피그마 모션과 같은 값
 const STAGGER = 90;
 const DURATION = 450;
@@ -44,29 +40,34 @@ const EASE = Easing.bezier(0.5, 0, 0.5, 1);
 export function AdminIcon({ name, size = 18, tint = color.navy900, filled = false, play = false }: { name: AdminIconName; size?: number; tint?: string; filled?: boolean; play?: boolean }) {
   const p = { stroke: tint, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   const shapes = SHAPES[name];
-  const [progress] = useState(() => shapes.map(() => new Animated.Value(1)));
+  // 모양마다 그려진 비율(0~1). 1이면 전부 보인다
+  const [progress, setProgress] = useState<number[]>(() => shapes.map(() => 1));
 
   useEffect(() => {
     if (!play || Platform.OS !== 'web' || filled) return;
-    progress.forEach((v) => v.setValue(0));
-    const anim = Animated.parallel(
-      progress.map((v, i) => Animated.timing(v, { toValue: 1, delay: i * STAGGER, duration: DURATION, easing: EASE, useNativeDriver: false })),
-    );
-    anim.start();
-    return () => anim.stop();
-  }, [play, filled, progress]);
+    const total = (shapes.length - 1) * STAGGER + DURATION;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = now - start;
+      setProgress(shapes.map((_, i) => EASE(Math.min(1, Math.max(0, (t - i * STAGGER) / DURATION)))));
+      if (t < total) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [play, filled, shapes]);
 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {shapes.map((s, i) => {
         // 길이를 1로 맞춰(pathLength) 모든 선을 같은 방식으로 그린다. 쉬는 상태(1)에서는 선 전체가 보인다
         const dash = Platform.OS === 'web' && !filled
-          ? ({ pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: progress[i].interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) } as object)
+          ? ({ pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: 1 - progress[i] } as object)
           : null;
         const fill = filled && name === 'star' ? tint : 'none';
-        if (s.t === 'rect') return <AnimatedRect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} {...p} {...dash} />;
-        if (s.t === 'circle') return <AnimatedCircle key={i} cx={s.cx} cy={s.cy} r={s.r} {...p} {...dash} />;
-        return <AnimatedPath key={i} d={s.d} {...p} fill={fill} {...dash} />;
+        if (s.t === 'rect') return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} {...p} {...dash} />;
+        if (s.t === 'circle') return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...p} {...dash} />;
+        return <Path key={i} d={s.d} {...p} fill={fill} {...dash} />;
       })}
     </Svg>
   );
