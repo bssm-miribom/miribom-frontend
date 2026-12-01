@@ -1,5 +1,6 @@
 import { request } from './client';
 import type {
+  AlertCriteria,
   Alias,
   AliasRequest,
   BottleneckRequest,
@@ -28,6 +29,11 @@ export function getDashboard(query: JudgeQuery = {}) {
 // A3 장소 상세
 export function getPlaceDetail(id: string, query: JudgeQuery = {}) {
   return request<PlaceDetail>(`/admin/places/${encodeURIComponent(id)}`, { auth: true, query });
+}
+
+// 경보 기준(1㎡당 5명)과 단계별 대책
+export function getAlertCriteria() {
+  return request<AlertCriteria>('/admin/alert-criteria', { auth: true });
 }
 
 // 별칭 등록 때 고를 장소 목록 (관할 안만)

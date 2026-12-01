@@ -2,12 +2,12 @@ import type { Crowd, Stage } from '@/lib/api';
 
 import { color } from './tokens';
 
-// 단계 이름은 관심·주의·경계로 확정. API가 주는 stage_label은 쓰지 않고 stage 값으로 바꿔 보여 준다
+// 단계 이름은 제출 포스터와 같게 관심 급증·혼잡 예상·위험 밀집. API가 주는 stage_label은 쓰지 않고 stage 값으로 바꿔 보여 준다
 export const stageName: Record<Stage, string> = {
   normal: '평상',
-  stage1: '관심',
-  stage2: '주의',
-  stage3: '경계',
+  stage1: '관심 급증',
+  stage2: '혼잡 예상',
+  stage3: '위험 밀집',
   pending: '판정 보류',
   failed: '수집 실패',
 };

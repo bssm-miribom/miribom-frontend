@@ -7,7 +7,7 @@ import { radius } from '@/theme/tokens';
 
 const NUMBER: Partial<Record<Stage, string>> = { stage1: '1단계 ', stage2: '2단계 ', stage3: '3단계 ' };
 
-// 색 사각 + "3단계 경계" 글자. 색만으로 구분하지 않는다
+// 색 사각 + "3단계 위험 밀집" 글자. 색만으로 구분하지 않는다
 export function StageBadge({ stage }: { stage: Stage }) {
   const c = stageColor[stage];
   return (
