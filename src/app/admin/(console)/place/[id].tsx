@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   tbody: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.gray200 },
   tcell: { flex: 1 },
   stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200 },
-  fav: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
+  fav: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: '#C9D0D8', backgroundColor: color.white },
   edit: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   flex1: { flex: 1 },
   checkRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
