@@ -29,7 +29,7 @@ export const screenPadding = (width: number) => (width <= 360 ? 16 : 24);
 
 export const tabBarHeight = 64;
 
-// 폰트: 내용은 Noto Sans KR, 손글씨는 Ownglyph PDH. Ownglyph 파일이 아직 없어 임시로 Gaegu를 쓴다 (교체 지점은 여기 한 곳)
+// 폰트: Noto Sans KR (hand는 더 이상 쓰지 않지만 옛 코드 호환용으로 남김)
 export const font = {
   regular: 'NotoSansKR_400Regular',
   bold: 'NotoSansKR_700Bold',
@@ -44,21 +44,24 @@ export const type = {
   bodySmall: { fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
   caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
   metric: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] as const },
-  // 손글씨 (큰 제목·라벨·배지·탭 이름만. 숫자·긴 문장 금지)
-  handDisplay: { fontFamily: font.hand, fontSize: 42, lineHeight: 48 },
-  handTitle: { fontFamily: font.hand, fontSize: 28, lineHeight: 34 },
-  handLabel: { fontFamily: font.hand, fontSize: 17, lineHeight: 24 },
-  handStamp: { fontFamily: font.hand, fontSize: 16, lineHeight: 20 },
-  handNote: { fontFamily: font.hand, fontSize: 15, lineHeight: 20 },
+  bodyBold: { fontFamily: font.bold, fontSize: 15, lineHeight: 24 },
+  bodySmallBold: { fontFamily: font.bold, fontSize: 13, lineHeight: 20 },
+  captionBold: { fontFamily: font.bold, fontSize: 12, lineHeight: 16 },
+  // 예전 '손맛' 이름을 그대로 쓰는 화면이 많아서 이름은 두고 모양만 깔끔한 Noto Sans KR로 바꿨다 (시안: 지금 시안 비교용)
+  handDisplay: { fontFamily: font.bold, fontSize: 32, lineHeight: 42 },
+  handTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
+  handLabel: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
+  handStamp: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
+  handNote: { fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
 } as const;
 
 export type TypeVariant = keyof typeof type;
 
-// 시민 화면(손맛) 바탕·테두리. 종이 질감은 쓰지 않는다. 바탕색은 시안에서 눈으로 맞춘 값이라 Figma 값 확인 후 조정
+// 시민 화면 바탕·테두리: 흰 바탕, 1px 연회색 테두리 (관리자와 같은 결)
 export const paper = {
-  bg: '#F8F8F5',
-  border: color.navy900,
-  borderWidth: 2,
+  bg: '#FFFFFF',
+  border: color.gray200,
+  borderWidth: 1,
 } as const;
 
 // 관리자 화면 형태: 손맛 없이 깔끔하게. 테두리 1px gray-200, 그림자 없음
