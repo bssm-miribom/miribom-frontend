@@ -77,7 +77,7 @@ function Row({ place, view }: { place: DashboardPlace; view: Record<string, stri
       <View style={styles.colOver}>
         <Text variant="metric" color={color.textMuted} style={styles.center}>{over && place.d1 ? place.d1.date.slice(5).replace('-', '.') : '–'}</Text>
       </View>
-      <Text variant="body" color={color.textMuted}>›</Text>
+      <AdminIcon name="chevronRight" size={16} tint={color.gray400} />
     </Pressable>
   );
 }

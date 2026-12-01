@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/Text';
 import type { Stage } from '@/lib/api';
@@ -8,10 +8,10 @@ import { adminRadius } from '@/theme/tokens';
 const NUMBER: Partial<Record<Stage, string>> = { stage1: '1단계 ', stage2: '2단계 ', stage3: '3단계 ' };
 
 // 색 사각 + "3단계 위험 밀집" 글자. 색만으로 구분하지 않는다
-export function StageBadge({ stage }: { stage: Stage }) {
+export function StageBadge({ stage, style }: { stage: Stage; style?: StyleProp<ViewStyle> }) {
   const c = stageColor[stage];
   return (
-    <View style={[styles.badge, { backgroundColor: c.bg }]}>
+    <View style={[styles.badge, { backgroundColor: c.bg }, style]}>
       <View style={[styles.dot, { backgroundColor: c.fill }]} />
       <Text variant="caption" color={c.text} style={styles.text} numberOfLines={1}>
         {NUMBER[stage] ?? ''}

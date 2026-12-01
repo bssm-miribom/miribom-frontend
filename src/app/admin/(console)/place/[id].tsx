@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AlertGuideCard } from '@/components/admin/AlertGuideCard';
+import { AdminIcon } from '@/components/admin/AdminIcon';
 import { BottleneckModal } from '@/components/admin/BottleneckModal';
 import { ResponseModal } from '@/components/admin/ResponseModal';
 import { StageBadge } from '@/components/admin/StageBadge';
@@ -249,7 +250,10 @@ export default function PlaceDetailScreen() {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} accessibilityRole="link" style={styles.back}>
-        <Text variant="bodySmall" color={color.textMuted}>‹ 경보 대시보드</Text>
+        <View style={styles.backRow}>
+          <AdminIcon name="chevronLeft" size={16} tint={color.textMuted} />
+          <Text variant="bodySmall" color={color.textMuted}>경보 대시보드</Text>
+        </View>
       </Pressable>
 
       {q.state.status === 'loading' ? <Text color={color.textMuted}>장소 정보를 불러오는 중입니다.</Text> : null}
@@ -268,7 +272,7 @@ export default function PlaceDetailScreen() {
               <Text variant="display" accessibilityRole="header">{d.place.name}</Text>
               <Text variant="body" color={color.textMuted}>{d.place.district}</Text>
               {d.place.aliases.map((a) => <Text key={a} variant="caption" color={color.sky700} style={styles.alias}>{a}</Text>)}
-              <StageBadge stage={d.stage} />
+              <StageBadge stage={d.stage} style={styles.badgeCenter} />
             </View>
             <View style={styles.titleGroup}>
               <Text variant="caption" color={color.textMuted} style={styles.chip}>{judgeTime(d.meta.generated_at)} 판정</Text>
@@ -298,6 +302,8 @@ export default function PlaceDetailScreen() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
   back: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  badgeCenter: { alignSelf: 'center' },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   titleGroup: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   alias: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, borderWidth: 1, borderColor: color.sky300 },
