@@ -201,7 +201,7 @@ export default function AlertDashboard() {
                   <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>초과일</Text>
-                  <View style={{ width: 8 }} />
+                  <View style={{ width: 16 }} />
                 </View>
                 {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
               </View>
