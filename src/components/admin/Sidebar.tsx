@@ -62,19 +62,23 @@ export function Sidebar({ account, compact, rail }: { account: Account; compact?
               {...({ dataSet: { hoverfx: 'none' } } as object)}
               style={({ hovered }: { hovered?: boolean }) => [styles.item, narrow && styles.itemRail, hovered && !active && styles.itemHover, active && styles.itemActive]}
             >
-              <View style={styles.itemMain}>
-                <AdminIcon name={i.icon} tint={active ? color.navy900 : color.gray500} />
-                {narrow ? null : (
-                  <Text variant="bodySmall" style={active ? styles.bold : undefined}>
-                    {i.label}
-                  </Text>
-                )}
-              </View>
-              {i.badge && !compact && !narrow ? (
-                <Text variant="caption" color={color.textMuted}>
-                  {i.badge}
-                </Text>
-              ) : null}
+              {({ hovered }: { hovered?: boolean }) => (
+                <>
+                  <View style={styles.itemMain}>
+                    <AdminIcon name={i.icon} tint={active ? color.navy900 : color.gray500} play={!!hovered} />
+                    {narrow ? null : (
+                      <Text variant="bodySmall" style={active ? styles.bold : undefined}>
+                        {i.label}
+                      </Text>
+                    )}
+                  </View>
+                  {i.badge && !compact && !narrow ? (
+                    <Text variant="caption" color={color.textMuted}>
+                      {i.badge}
+                    </Text>
+                  ) : null}
+                </>
+              )}
             </Pressable>
           );
         })}
