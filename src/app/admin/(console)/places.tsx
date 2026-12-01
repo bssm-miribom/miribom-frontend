@@ -64,8 +64,9 @@ export default function Places() {
       <Panel title="전체 장소">
         {list.state.status === 'loading' ? <Empty>불러오는 중입니다.</Empty> : null}
         {list.state.status === 'error' ? <Empty>{`장소를 불러오지 못했습니다. ${list.state.message}`}</Empty> : null}
-        {list.state.status === 'ready'
-          ? list.state.data.map((p, idx) => (
+        {list.state.status === 'ready' ? (
+          <View>
+            {list.state.data.map((p, idx) => (
               <View key={p.id}>
               {idx > 0 ? <View style={styles.divider} /> : null}
               <Pressable
@@ -80,8 +81,9 @@ export default function Places() {
                 <AdminIcon name="chevronRight" size={16} tint={color.gray400} />
               </Pressable>
               </View>
-            ))
-          : null}
+            ))}
+          </View>
+        ) : null}
       </Panel>
       {editing ? <PlaceEditModal place={editing} onClose={(saved) => { setEditing(null); if (saved) list.reload(); }} /> : null}
     </AdminPage>
@@ -94,7 +96,7 @@ const styles = StyleSheet.create({
   field: { flexGrow: 1, flexBasis: 220, gap: 4 },
   input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   primary: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
-  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: adminRadius.md },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginHorizontal: -8 },
   divider: { height: 1, marginHorizontal: -8, backgroundColor: color.gray200 },
   rowOn: { backgroundColor: color.sky50 },
 });
