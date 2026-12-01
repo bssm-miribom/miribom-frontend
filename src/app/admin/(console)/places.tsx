@@ -68,6 +68,7 @@ export default function Places() {
           ? list.state.data.map((p) => (
               <Pressable
                 key={p.id}
+                {...({ dataSet: { hoverfx: 'none' } } as object)}
                 onPress={() => setEditing(p)}
                 accessibilityRole="button"
                 accessibilityLabel={`${p.name} 수정`}

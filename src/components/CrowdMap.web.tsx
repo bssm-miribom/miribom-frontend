@@ -27,7 +27,7 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    minHeight: '36px',
+    minHeight: p.quiet ? '30px' : '36px',
     padding: '0 10px',
     borderRadius: '999px',
     border: selected ? `2px solid ${color.navy900}` : `2px solid ${color.white}`,
@@ -35,7 +35,7 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
     background: c.bg,
     color: color.navy900,
     fontFamily: font.bold,
-    fontSize: '13px',
+    fontSize: p.quiet ? '12px' : '13px',
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     zIndex: selected ? '2' : '1',
@@ -43,7 +43,7 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
   const dot = document.createElement('span');
   Object.assign(dot.style, { width: '12px', height: '12px', borderRadius: '50%', background: c.bar, border: `1px solid ${c.text}` });
   const label = document.createElement('span');
-  label.textContent = p.tag ? `${p.name} ${p.tag}` : p.name;
+  label.textContent = p.tag && !p.quiet ? `${p.name} ${p.tag}` : p.name;
   el.append(dot, label);
   return el;
 }

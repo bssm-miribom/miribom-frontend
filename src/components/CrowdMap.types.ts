@@ -9,6 +9,8 @@ export type MapPoint = {
   /** 혼잡도 대신 다른 색·이름을 쓸 때 (관리자 지도의 경보 단계) */
   tone?: { bg: string; text: string; bar: string };
   tag?: string;
+  /** true면 화면에는 이름만 보이고 상태 글자는 접근성 이름에만 넣는다 (겹침을 줄이려는 조용한 핀) */
+  quiet?: boolean;
 };
 
 export type CrowdMapProps = {

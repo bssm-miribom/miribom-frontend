@@ -59,7 +59,8 @@ export function Sidebar({ account, compact, rail }: { account: Account; compact?
               accessibilityRole="link"
               accessibilityLabel={i.label}
               accessibilityState={{ selected: active }}
-              style={[styles.item, narrow && styles.itemRail, active && styles.itemActive]}
+              {...({ dataSet: { hoverfx: 'none' } } as object)}
+              style={({ hovered }: { hovered?: boolean }) => [styles.item, narrow && styles.itemRail, hovered && !active && styles.itemHover, active && styles.itemActive]}
             >
               <View style={styles.itemMain}>
                 <AdminIcon name={i.icon} tint={active ? color.navy900 : color.gray500} />
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
   itemRail: { width: 48, justifyContent: 'center', paddingHorizontal: 0 },
   itemMain: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   itemActive: { backgroundColor: color.sky50 },
+  itemHover: { backgroundColor: color.gray100 },
   bold: { fontWeight: '700' },
   spacer: { flex: 1 },
   account: { margin: 12, padding: 12, gap: 8, borderRadius: adminRadius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },

@@ -51,7 +51,7 @@ function ContactsPanel() {
       {list.state.status === 'ready' && list.state.data.length === 0 ? <Empty>아직 정한 받는 곳이 없습니다. 아래에서 추가해 주십시오.</Empty> : null}
       {list.state.status === 'ready'
         ? list.state.data.map((c) => (
-            <Pressable key={c.org} onPress={() => { setOrg(c.org); setChannel(c.channel); setTo(c.to); setError(null); }} accessibilityRole="button" accessibilityLabel={`${c.org} 받는 곳 고치기`} style={styles.contactRow}>
+            <Pressable key={c.org} {...({ dataSet: { hoverfx: 'none' } } as object)} onPress={() => { setOrg(c.org); setChannel(c.channel); setTo(c.to); setError(null); }} accessibilityRole="button" accessibilityLabel={`${c.org} 받는 곳 고치기`} style={({ hovered }: { hovered?: boolean }) => [styles.contactRow, hovered && styles.contactHover]}>
               <Text variant="name" style={styles.flex}>{c.org}</Text>
               <Text variant="caption" color={color.textMuted}>{label(c.channel)} · {c.to}</Text>
               <Text variant="caption" color={color.sky700}>고치기</Text>
@@ -110,6 +110,7 @@ export default function Notifications() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
+  contactHover: { backgroundColor: color.sky50 },
   contactRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200 },
   form: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 },
   input: { minHeight: 39, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 14, color: color.navy900 },

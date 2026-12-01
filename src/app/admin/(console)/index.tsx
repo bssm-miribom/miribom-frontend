@@ -38,10 +38,11 @@ function Row({ place, view }: { place: DashboardPlace; view: Record<string, stri
   const pending = place.stage === 'pending';
   return (
     <Pressable
+      {...({ dataSet: { hoverfx: 'none' } } as object)}
       onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: place.id, ...view } })}
       accessibilityRole="link"
       accessibilityLabel={`${place.name}, ${stageName[place.stage]}`}
-      style={[styles.row, place.stage === 'stage3' && { backgroundColor: stageColor.stage3.bg }]}
+      style={({ hovered }: { hovered?: boolean }) => [styles.row, place.stage === 'stage3' && { backgroundColor: stageColor.stage3.bg }, hovered && styles.rowHover]}
     >
       <View style={styles.colStage}><StageBadge stage={place.stage} /></View>
       <View style={styles.colPlace}>
@@ -160,7 +161,7 @@ export default function AlertDashboard() {
                   ...(session?.account.org_type === 'city' && allPlaces.state.status === 'ready'
                     ? allPlaces.state.data
                         .filter((a) => !places.some((p) => p.id === a.id) && a.lat != null && a.lon != null)
-                        .map((a) => ({ id: a.id, name: a.name, lat: a.lat as number, lon: a.lon as number, crowd: null, tag: stageName.normal, tone: { bg: stageColor.normal.bg, text: stageColor.normal.text, bar: stageColor.normal.fill } }))
+                        .map((a) => ({ id: a.id, name: a.name, lat: a.lat as number, lon: a.lon as number, crowd: null, tag: stageName.normal, quiet: true, tone: { bg: stageColor.normal.bg, text: stageColor.normal.text, bar: stageColor.normal.fill } }))
                     : []),
                 ]}
                 selectedId={null}
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
   counts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   countItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   panels: { gap: 16 },
-  panelsWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  panelsWide: { flexDirection: 'row', alignItems: 'stretch' },
   card: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
   listCard: { width: 572 },
   mapCard: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.sky50, overflow: 'hidden' },
@@ -311,6 +312,7 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   thead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
+  rowHover: { backgroundColor: color.sky50 },
   colStage: { width: 124 },
   colPlace: { flex: 1, minWidth: 120, gap: 4 },
   colBar: { width: 80 },
