@@ -141,7 +141,7 @@ export default function Home() {
         </View>
       )}
 
-      <Modal visible={sortOpen} transparent animationType="slide" onRequestClose={() => setSortOpen(false)}>
+      <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
         <Pressable style={styles.dim} onPress={() => setSortOpen(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">정렬</Text>
@@ -164,7 +164,7 @@ export default function Home() {
         </View>
       </Modal>
 
-      <Modal visible={askLocation} transparent animationType="slide" onRequestClose={() => setAskLocation(false)}>
+      <Modal visible={askLocation} transparent animationType="fade" onRequestClose={() => setAskLocation(false)}>
         <Pressable style={styles.dim} onPress={() => setAskLocation(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">내 위치를 알려 주실래요?</Text>
