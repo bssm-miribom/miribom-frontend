@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import type { Crowd } from '@/lib/api';
 import { crowdColor, crowdName, crowdPending } from '@/theme/status';
-import { radius } from '@/theme/tokens';
 
 type Props = { crowd: Crowd; prefix?: string };
 
@@ -21,5 +20,5 @@ export function CrowdStamp({ crowd, prefix = '내일' }: Props) {
 }
 
 const styles = StyleSheet.create({
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.sm },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 5 },
 });

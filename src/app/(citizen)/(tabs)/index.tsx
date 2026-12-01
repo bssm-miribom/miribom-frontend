@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -17,7 +17,7 @@ import { useView, viewKey } from '@/lib/replayDay';
 import { getCitizenMeta, getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
 import { crowdLevel } from '@/theme/status';
 import { judgeTime } from '@/lib/format/date';
-import { color, paper, radius } from '@/theme/tokens';
+import { color, paper, radius, screenPadding } from '@/theme/tokens';
 
 type Sort = 'name' | 'quiet' | 'near';
 const SORTS: { key: Sort; short: string; label: string }[] = [
@@ -41,6 +41,7 @@ export default function Home() {
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [askLocation, setAskLocation] = useState(false);
   const view = useView();
+  const pad = screenPadding(useWindowDimensions().width);
   const places = useAsync(() => searchPlaces('', coords ?? undefined, view), `${coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places'}|${viewKey(view)}`);
   const notices = useAsync(() => getNotices(), 'notices');
   const meta = useAsync(() => getCitizenMeta(view).catch(() => ({ meta: null })), `meta|${viewKey(view)}`);
@@ -62,7 +63,7 @@ export default function Home() {
 
   return (
     <Screen bar={<TopBar />}>
-      <View style={styles.hero}>
+      <View style={[styles.hero, { marginHorizontal: -pad, paddingHorizontal: pad }]}>
         {judged ? (
           <Text variant="caption" color={color.sky700}>
             {judged} 판정 (추정치)
@@ -187,17 +188,17 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 16, paddingTop: 28 },
+  hero: { gap: 16, paddingTop: 28, paddingBottom: 24, backgroundColor: color.sky50, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   headline: { flexShrink: 1 },
   search: {
-    marginTop: 16,
+    marginTop: 20,
     height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
     backgroundColor: color.white,
-    borderRadius: radius.md,
+    borderRadius: 9,
     borderWidth: 2,
     borderColor: color.sky300,
   },
@@ -209,8 +210,8 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: color.sky50,
-    borderRadius: radius.md,
+    backgroundColor: color.sprout200,
+    borderRadius: 8,
   },
   noticeText: { flex: 1 },
   listHead: { marginTop: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

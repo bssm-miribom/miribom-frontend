@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import type { PlaceSearchResult } from '@/lib/api';
 import { formatDistance } from '@/lib/format/date';
-import { color, paper, radius } from '@/theme/tokens';
+import { color, paper } from '@/theme/tokens';
 
 // 장소 행: 이름 + (구, 거리, 별칭) + 내일 혼잡 스탬프. 별칭은 한 줄 말줄임
 export function PlaceCard({ place }: { place: PlaceSearchResult }) {
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     minHeight: 82,
     padding: 16,
     backgroundColor: color.white,
-    borderRadius: radius.lg,
+    borderRadius: 8,
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
