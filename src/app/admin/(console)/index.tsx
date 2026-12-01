@@ -263,7 +263,7 @@ export default function AlertDashboard() {
               accessibilityRole="button"
               style={styles.aliasBtn}
             >
-              <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오 (실제 데이터 아님)'}</Text>
+              <Text variant="bodySmall" style={styles.bold}>{scenarioBusy ? '가상 시나리오 만드는 중입니다' : '가상 시나리오'}</Text>
             </Pressable>
           ) : null}
           {session?.account.org_type === 'city' && !special ? (
