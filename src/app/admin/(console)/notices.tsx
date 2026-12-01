@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   multi: { minHeight: 96, paddingTop: 10, textAlignVertical: 'top' },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
+  primary: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200, paddingTop: 8 },
 });

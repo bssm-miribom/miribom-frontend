@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   titleLeft: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
+  aliasBtn: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: adminRadius.sm, backgroundColor: color.gray100 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summary: { fontSize: 15, lineHeight: 24 },
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   legend: { position: 'absolute', left: 16, bottom: 28, gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: adminRadius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
-  listChip: { position: 'absolute', top: 16, right: 64, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: adminRadius.lg, backgroundColor: color.navy900 },
+  listChip: { position: 'absolute', top: 16, right: 64, minHeight: 39, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: adminRadius.lg, backgroundColor: color.navy900 },
   chipCount: { paddingHorizontal: 6, borderRadius: adminRadius.sm, backgroundColor: stageColor.stage3.bg, overflow: 'hidden', fontWeight: '700' },
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 5, borderWidth: 1, borderColor: color.gray200 },
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   bannerSky: { backgroundColor: color.sky50 },
   bannerYellow: { backgroundColor: '#FCEFD2' },
   stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200 },
-  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
+  retry: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   foot: { marginTop: 8 },
 });
 

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PanResponder, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Sidebar, SIDEBAR_RAIL_WIDTH, SIDEBAR_WIDTH } from '@/components/admin/Sidebar';
+import { useAdminUi } from '@/hooks/useAdminUi';
 import { useSession } from '@/lib/session';
 import { admin, color } from '@/theme/tokens';
 
@@ -50,6 +51,7 @@ function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: bool
 
 // 관리자 본 화면 틀: 왼쪽 사이드바 + 본문. 로그인하지 않았으면 로그인 화면으로 보낸다
 export default function ConsoleLayout() {
+  useAdminUi();
   const session = useSession();
   const { width } = useWindowDimensions();
   const compact = width < admin.breakpoint;

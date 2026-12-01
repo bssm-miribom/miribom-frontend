@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { Logo } from '@/components/Logo';
+import { useAdminUi } from '@/hooks/useAdminUi';
 import { Text } from '@/components/Text';
 import { ApiError, login } from '@/lib/api';
 import { getLastLogoutReason, useSession } from '@/lib/session';
@@ -25,6 +26,7 @@ function errorMessage(e: unknown) {
 
 // A1 로그인: 아이디·비밀번호만 받는다 (소속 기관 선택 없음, 권한은 서버가 계정 기준으로 정함)
 export default function Login() {
+  useAdminUi();
   const { width } = useWindowDimensions();
   const narrow = width < admin.breakpoint;
   const session = useSession();

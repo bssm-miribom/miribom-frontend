@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   optionOn: { backgroundColor: color.sky50 },
   info: { marginTop: 8, padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
+  btn: { minHeight: 39, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
   primary: { backgroundColor: color.sky300 },
   secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
 });

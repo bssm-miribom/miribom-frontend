@@ -61,6 +61,6 @@ export default function Aliases() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
-  btn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
+  btn: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200, paddingTop: 8 },
 });

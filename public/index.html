@@ -36,6 +36,23 @@
         caret-color: #1b2f4a;
         transition: background-color 9999s ease-out 0s;
       }
+      /* 관리자 화면 공통 hover: 버튼·링크·지도 핀 위에 올리면 살짝 어두워진다 (body.admin-ui는 관리자 화면에서만 붙는다) */
+      body.admin-ui [role="button"]:not([aria-disabled="true"]),
+      body.admin-ui [role="link"],
+      body.admin-ui button:not(:disabled) {
+        cursor: pointer;
+        transition: filter 0.12s ease;
+      }
+      body.admin-ui [role="button"]:not([aria-disabled="true"]):hover,
+      body.admin-ui [role="link"]:hover,
+      body.admin-ui button:not(:disabled):hover {
+        filter: brightness(0.94);
+      }
+      body.admin-ui [role="button"]:not([aria-disabled="true"]):active,
+      body.admin-ui [role="link"]:active,
+      body.admin-ui button:not(:disabled):active {
+        filter: brightness(0.88);
+      }
       /* These styles make the root element full-height */
       #root {
         display: flex;

@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   checkRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
   check: { width: 20, height: 20, borderRadius: 3, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: color.navy900, borderColor: color.navy900 },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
+  primary: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   gap: { marginTop: 16 },
   runRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36 },
   runChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, overflow: 'hidden' },
