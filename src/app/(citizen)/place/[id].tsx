@@ -77,7 +77,7 @@ export default function PlaceCrowd() {
     <Screen header={back}>
       <ViewBanner scenario={f.meta.scenario} />
       <View style={styles.titleRow}>
-        <Text variant="handTitle" style={styles.title}>{f.place.name}</Text>
+        <Text variant="heading" style={styles.title}>{f.place.name}</Text>
         <Pressable
           onPress={async () => {
             await Clipboard.setStringAsync(typeof window !== 'undefined' ? window.location.href : `miribom://place/${f.place.id}`);

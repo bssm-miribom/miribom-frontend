@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/Chip';
 import { CrowdMap } from '@/components/CrowdMap';
 import type { MapPoint } from '@/components/CrowdMap.types';
-import { Logo } from '@/components/Logo';
+import { TopBar } from '@/components/TopBar';
 import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Text } from '@/components/Text';
@@ -23,7 +22,6 @@ const DAYS = [0, 1, 2];
 
 // C3 지도: 날짜 칩(내일·모레·글피)으로 마커 색이 그 날 혼잡으로 바뀐다. 장소를 누르면 하단 시트 → C2
 export default function MapTab() {
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const pad = screenPadding(width);
   const [day, setDay] = useState(0);
@@ -54,8 +52,8 @@ export default function MapTab() {
 
   return (
     <View style={styles.root}>
-      <View style={{ paddingTop: insets.top, paddingHorizontal: pad, backgroundColor: paper.bg }}>
-        <Logo />
+      <TopBar />
+      <View style={{ paddingTop: 12, paddingHorizontal: pad, backgroundColor: paper.bg }}>
         <ViewBanner />
         <View style={styles.chips}>
           {DAYS.map((i) => (

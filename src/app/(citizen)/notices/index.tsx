@@ -16,7 +16,7 @@ export default function Notices() {
   const q = useAsync(() => getNotices(), 'notices');
   return (
     <Screen header={<BackBar />}>
-      <Text variant="handTitle" style={styles.title}>공지</Text>
+      <Text variant="heading" style={styles.title}>공지</Text>
       {q.state.status === 'loading' ? <StateView title="불러오는 중이에요" /> : null}
       {q.state.status === 'error' ? <ErrorState message={q.state.message} what="공지" onRetry={q.reload} /> : null}
       {q.state.status === 'ready' && q.state.data.length === 0 ? <StateView title="지금 보이는 공지가 없어요" body="새 공지가 올라오면 여기에서 볼 수 있어요" /> : null}
