@@ -221,10 +221,14 @@ function Detail({ d, canEdit, canReport, onEditBottleneck, onReport }: { d: Plac
 
   return (
     <>
-      <View style={styles.metrics}>
-        <Metric label="검색 급증" value={`×${d.surge.ratio.toFixed(1)}`} sub={`상위 1% 기준은 ×${d.surge.top1pct.toFixed(2)}입니다`} />
-        <Metric label="방문 의도 글" value={d.intent?.posts != null ? String(d.intent.posts) : '–'} unit={d.intent?.posts != null ? '건' : undefined} sub={d.intent?.posts != null && d.intent.ratio != null ? `평소보다 ×${d.intent.ratio.toFixed(1)}배 많습니다` : '분류 전이라 집계하지 않았습니다'} />
-        <Metric label="내일 예상 방문객" value={f0 ? `${man(f0.low)}~${man(f0.high)}` : '–'} unit={f0 ? '명' : undefined} sub="평소 방문객을 기준으로 한 추정치입니다" />
+      <View style={[styles.metrics, wide && styles.metricsWide]}>
+        <View style={[styles.metricGroup, wide && styles.leftCol]}>
+          <Metric label="검색 급증" value={`×${d.surge.ratio.toFixed(1)}`} sub={`상위 1% 기준은 ×${d.surge.top1pct.toFixed(2)}입니다`} />
+          <Metric label="방문 의도 글" value={d.intent?.posts != null ? String(d.intent.posts) : '–'} unit={d.intent?.posts != null ? '건' : undefined} sub={d.intent?.posts != null && d.intent.ratio != null ? `평소보다 ×${d.intent.ratio.toFixed(1)}배 많습니다` : '분류 전이라 집계하지 않았습니다'} />
+        </View>
+        <View style={[styles.metricGroup, wide && styles.rightCol]}>
+          <Metric label="내일 예상 방문객" value={f0 ? `${man(f0.low)}~${man(f0.high)}` : '–'} unit={f0 ? '명' : undefined} sub="평소 방문객을 기준으로 한 추정치입니다" />
+        </View>
       </View>
       <View style={[styles.cols, wide && styles.colsWide]}>
         {left}
@@ -314,7 +318,9 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: adminRadius.sm, backgroundColor: color.gray100, overflow: 'hidden' },
   reason: { fontSize: 15, lineHeight: 24 },
   banner: { padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  metrics: { gap: 16 },
+  metricsWide: { flexDirection: 'row', alignItems: 'stretch' },
+  metricGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   metric: { flexGrow: 1, flexBasis: 200, padding: 16, gap: 4, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   cols: { gap: 16 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
