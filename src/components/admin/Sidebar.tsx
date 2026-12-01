@@ -28,7 +28,7 @@ export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_RAIL_WIDTH = 72;
 
 // compact: 좁은 화면(위쪽 가로 메뉴). rail: 넓은 화면에서 접은 상태(아이콘만 72px)
-export function Sidebar({ account, compact, rail }: { account: Account; compact?: boolean; rail?: boolean }) {
+export function Sidebar({ account, compact, rail, fill }: { account: Account; compact?: boolean; rail?: boolean; fill?: boolean }) {
   const path = usePathname();
   const favorites = useFavorites();
   const items = ITEMS.filter((i) => !i.cityOnly || account.org_type === 'city');
@@ -36,7 +36,7 @@ export function Sidebar({ account, compact, rail }: { account: Account; compact?
   const doLogout = () => void logout().then(() => router.replace('/admin/login'));
 
   return (
-    <View style={[styles.side, compact && styles.sideCompact, narrow && styles.sideRail]}>
+    <View style={[styles.side, compact && styles.sideCompact, narrow && styles.sideRail, fill && styles.fill]}>
       <View style={[styles.logoBand, narrow && styles.logoBandRail]}>
         {narrow ? (
           <Image source={require('@/../assets/citizen/symbol.svg')} style={styles.symbol} contentFit="contain" accessibilityLabel="미리봄" />
@@ -133,6 +133,7 @@ const styles = StyleSheet.create({
   side: { width: SIDEBAR_WIDTH, backgroundColor: color.gray50, borderRightWidth: 1, borderRightColor: color.gray200 },
   sideCompact: { width: '100%', borderRightWidth: 0, borderBottomWidth: 1, borderBottomColor: color.gray200 },
   sideRail: { width: SIDEBAR_RAIL_WIDTH },
+  fill: { flex: 1 },
   logoBand: { height: 56, justifyContent: 'center', paddingHorizontal: 20, backgroundColor: color.navy900 },
   logoBandRail: { alignItems: 'center', paddingHorizontal: 0 },
   symbol: { width: 29.5, height: 28 },
