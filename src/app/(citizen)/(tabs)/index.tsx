@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
@@ -75,6 +76,7 @@ export default function Home() {
           </Defs>
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroFade)" />
         </Svg>
+        <Image source={require('@/../assets/images/shark.png')} style={[styles.shark, { right: pad }]} contentFit="contain" accessibilityLabel="" />
         {judged ? (
           <Text variant="caption" color={color.sky700}>
             {judged} 판정 (추정치)
@@ -142,6 +144,7 @@ export default function Home() {
       )}
 
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
+        <View style={styles.overlay}>
         <Pressable style={styles.dim} onPress={() => setSortOpen(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">정렬</Text>
@@ -162,9 +165,11 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+        </View>
       </Modal>
 
       <Modal visible={askLocation} transparent animationType="fade" onRequestClose={() => setAskLocation(false)}>
+        <View style={styles.overlay}>
         <Pressable style={styles.dim} onPress={() => setAskLocation(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">내 위치를 알려 주실래요?</Text>
@@ -193,6 +198,7 @@ export default function Home() {
             </Pressable>
           </View>
         </View>
+        </View>
       </Modal>
     </Screen>
   );
@@ -200,6 +206,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   hero: { gap: 16, paddingTop: 28, paddingBottom: 24 },
+  shark: { position: 'absolute', bottom: 14, width: 96, height: 96 },
   headline: { flexShrink: 1 },
   search: {
     marginTop: 20,
@@ -242,7 +249,9 @@ const styles = StyleSheet.create({
   sortHover: { backgroundColor: color.gray50, borderColor: color.gray400 },
   filters: { gap: 8, paddingVertical: 12 },
   list: { gap: 12 },
-  dim: { flex: 1, backgroundColor: 'rgba(27,47,74,0.4)' },
+  // 어두운 배경이 화면 전체를 덮고, 시트는 그 위 아래쪽에 앉는다 (넓은 창에서 양옆·아래가 안 어두워지던 문제)
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   sheet: {
     width: '100%',
     maxWidth: 480,
