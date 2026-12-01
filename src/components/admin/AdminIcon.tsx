@@ -54,7 +54,11 @@ export function AdminIcon({ name, size = 18, tint = color.navy900, filled = fals
       if (t < total) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      // hover를 중간에 빼면 멈춘 채로 남지 않고 원래 모양(전부 보임)으로 돌아간다
+      cancelAnimationFrame(raf);
+      setProgress(shapes.map(() => 1));
+    };
   }, [play, filled, shapes]);
 
   return (
