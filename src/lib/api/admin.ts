@@ -5,8 +5,11 @@ import type {
   AliasRequest,
   BottleneckRequest,
   Checklist,
+  Contact,
   Notification,
   PlaceCreateRequest,
+  PlacePatchRequest,
+  VisitorRequest,
   Dashboard,
   JudgeQuery,
   Notice,
@@ -115,4 +118,23 @@ export function putBottleneck(placeId: string, body: BottleneckRequest) {
 // 새 장소 추가 (부산시만). 중복이면 409
 export function createPlace(body: PlaceCreateRequest) {
   return request<unknown>('/admin/places', { method: 'POST', auth: true, body });
+}
+
+// 장소 수정 (부산시만). 이름이 겹치면 409
+export function patchPlace(placeId: string, body: PlacePatchRequest) {
+  return request<unknown>(`/admin/places/${encodeURIComponent(placeId)}`, { method: 'PATCH', auth: true, body });
+}
+
+// 실측 방문객 회신 입력. 재학습 자료로만 쓰고 그날 판정에는 넣지 않는다. 장소 상세에는 판정일 전날까지만 보인다
+export function addVisitors(placeId: string, body: VisitorRequest) {
+  return request<unknown>(`/admin/places/${encodeURIComponent(placeId)}/visitors`, { method: 'POST', auth: true, body });
+}
+
+// 기관별 받는 곳 (부산시만). org는 기관 계정 아이디
+export function getContacts() {
+  return request<Contact[]>('/admin/contacts', { auth: true });
+}
+
+export function setContact(org: string, body: Pick<Contact, 'channel' | 'to'>) {
+  return request<Contact>(`/admin/contacts/${encodeURIComponent(org)}`, { method: 'PUT', auth: true, body });
 }

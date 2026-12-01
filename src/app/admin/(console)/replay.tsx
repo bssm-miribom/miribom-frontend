@@ -7,7 +7,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { ApiError, getRuns, runReplay, type Dashboard, type Run } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { stageColor } from '@/theme/status';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 const LIMIT = 5;
 const man = (n: number) => (n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n.toLocaleString('ko-KR'));
@@ -158,26 +158,26 @@ export default function Replay() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 24, gap: 12 },
-  cols: { gap: 16, marginTop: 4 },
-  colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  page: { padding: 24, gap: 12, flexGrow: 1 },
+  cols: { gap: 16, marginTop: 4, flexGrow: 1 },
+  colsWide: { flexDirection: 'row', alignItems: 'stretch' },
   col: { gap: 16 },
   main: { flex: 1, minWidth: 0 },
-  side: { width: 360 },
-  card: { padding: 20, gap: 8, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  side: { width: 360, alignSelf: 'flex-start' },
+  card: { padding: 20, gap: 8, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   checkRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 20, height: 20, borderRadius: 3, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: color.navy900, borderColor: color.navy900 },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: color.sky300 },
+  primary: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   gap: { marginTop: 16 },
   runRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36 },
-  runChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, overflow: 'hidden' },
-  banner: { padding: 12, borderRadius: radius.md, backgroundColor: color.sky50, borderWidth: 1, borderColor: color.sky300 },
+  runChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, overflow: 'hidden' },
+  banner: { padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50, borderWidth: 1, borderColor: color.sky300 },
   trow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tbody: { minHeight: 48, borderTopWidth: 1, borderTopColor: color.gray200 },
   cell: { flex: 1 },
   cPlace: { flex: 1.3 },
-  empty: { padding: 48, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.gray400, backgroundColor: color.gray50 },
+  empty: { flex: 1, justifyContent: 'center', padding: 48, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.gray400, backgroundColor: color.gray50 },
 });

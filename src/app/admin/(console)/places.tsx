@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { AdminIcon } from '@/components/admin/AdminIcon';
 import { AdminPage, Empty, Panel } from '@/components/admin/AdminPage';
+import { PlaceEditModal } from '@/components/admin/PlaceEditModal';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { ApiError, createPlace, getAdminPlaces } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { ApiError, createPlace, getAdminPlaces, type PlaceWithAliases } from '@/lib/api';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 // 장소 관리 (부산시만): 장소 목록, 새 장소 추가. 평소 방문객·병목이 없으면 급증 시 판정 보류로 나온다
 export default function Places() {
   const list = useAsync(() => getAdminPlaces(), 'admin-places');
   const [f, setF] = useState({ id: '', name: '', district: '', lat: '', lon: '', keywords: '' });
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<PlaceWithAliases | null>(null);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
@@ -61,15 +64,28 @@ export default function Places() {
       <Panel title="전체 장소">
         {list.state.status === 'loading' ? <Empty>불러오는 중입니다.</Empty> : null}
         {list.state.status === 'error' ? <Empty>{`장소를 불러오지 못했습니다. ${list.state.message}`}</Empty> : null}
-        {list.state.status === 'ready'
-          ? list.state.data.map((p) => (
-              <View key={p.id} style={styles.row}>
+        {list.state.status === 'ready' ? (
+          <View>
+            {list.state.data.map((p, idx) => (
+              <View key={p.id}>
+              {idx > 0 ? <View style={styles.divider} /> : null}
+              <Pressable
+                {...({ dataSet: { hoverfx: 'none' } } as object)}
+                onPress={() => setEditing(p)}
+                accessibilityRole="button"
+                accessibilityLabel={`${p.name} 수정`}
+                style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.row, (pressed || hovered) && styles.rowOn]}
+              >
                 <Text variant="name" style={styles.flex}>{p.name}</Text>
                 <Text variant="caption" color={color.textMuted}>{p.district}{p.aliases.length ? ` · ${p.aliases.join(', ')}` : ''}</Text>
+                <AdminIcon name="chevronRight" size={16} tint={color.gray400} />
+              </Pressable>
               </View>
-            ))
-          : null}
+            ))}
+          </View>
+        ) : null}
       </Panel>
+      {editing ? <PlaceEditModal place={editing} onClose={(saved) => { setEditing(null); if (saved) list.reload(); }} /> : null}
     </AdminPage>
   );
 }
@@ -78,7 +94,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexGrow: 1, flexBasis: 220, gap: 4 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: color.sky300 },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  primary: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginHorizontal: -8 },
+  divider: { height: 1, marginHorizontal: -8, backgroundColor: color.gray200 },
+  rowOn: { backgroundColor: color.sky50 },
 });

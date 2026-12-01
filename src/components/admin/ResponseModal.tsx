@@ -6,7 +6,7 @@ import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getResponseTargets, putResponse, type PlaceDetail, type ResponseLevel, type ResponseResult } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 const LEVELS: { key: ResponseLevel; label: string }[] = [
   { key: 'none', label: '없음' },
@@ -141,24 +141,24 @@ function ResponseForm({ detail, orgs, onClose }: { detail: PlaceDetail; orgs: Or
 const styles = StyleSheet.create({
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  box: { width: '100%', maxWidth: 600, padding: 24, gap: 8, borderRadius: radius.lg, backgroundColor: color.white },
+  box: { width: '100%', maxWidth: 600, padding: 24, gap: 8, borderRadius: adminRadius.lg, backgroundColor: color.white },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 },
   bold: { fontWeight: '700' },
   gap: { marginTop: 12 },
   levels: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  level: { minHeight: 44, minWidth: 72, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
+  level: { minHeight: 39, minWidth: 72, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200 },
   levelOn: { borderColor: color.navy900, backgroundColor: color.sky50 },
   orgRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 20, height: 20, borderRadius: 3, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: color.navy900, borderColor: color.navy900 },
-  note: { minHeight: 72, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900, textAlignVertical: 'top' },
-  info: { marginTop: 8, padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  note: { minHeight: 72, padding: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900, textAlignVertical: 'top' },
+  info: { marginTop: 8, padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md },
+  btn: { minHeight: 39, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
   primary: { backgroundColor: color.sky300 },
   secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
   orgs: { gap: 8, marginVertical: 8 },
   sentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, backgroundColor: color.sky50, overflow: 'hidden' },
+  chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, backgroundColor: color.sky50, overflow: 'hidden' },
 });
