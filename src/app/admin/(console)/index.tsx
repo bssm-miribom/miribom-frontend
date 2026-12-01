@@ -201,7 +201,7 @@ export default function AlertDashboard() {
                   <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>초과일</Text>
-                  <View style={{ width: 16 }} />
+                  <View style={{ width: 16, flexShrink: 0 }} />
                 </View>
                 {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
               </View>
@@ -303,13 +303,13 @@ const styles = StyleSheet.create({
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 5, borderWidth: 1, borderColor: color.gray200 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  thead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
+  thead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: color.gray50, borderTopWidth: 1, borderTopColor: color.gray200, borderBottomWidth: 1, borderBottomColor: color.gray200 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
   rowHover: { backgroundColor: color.sky50 },
-  colStage: { width: 124 },
-  colPlace: { flex: 1, minWidth: 120, gap: 4 },
-  colDensity: { width: 84 },
-  colOver: { width: 56 },
+  colStage: { width: 116, flexShrink: 0 },
+  colPlace: { flex: 1, minWidth: 0, gap: 4 },
+  colDensity: { width: 72, flexShrink: 0 },
+  colOver: { width: 44, flexShrink: 0 },
   nameLine: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   shrink: { flexShrink: 1 },
   tags: { flexDirection: 'row', gap: 4 },
