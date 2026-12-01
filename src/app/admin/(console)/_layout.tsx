@@ -1,6 +1,6 @@
 import { Redirect, Slot } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { PanResponder, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Animated, Easing, PanResponder, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Sidebar, SIDEBAR_RAIL_WIDTH, SIDEBAR_WIDTH } from '@/components/admin/Sidebar';
 import { useAdminUi } from '@/hooks/useAdminUi';
@@ -18,7 +18,7 @@ function readRail() {
 }
 
 // 사이드바 가장자리 핸들: 누르면 접고 펴며, 왼쪽으로 끌면 접고 오른쪽으로 끌면 편다
-function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: boolean) => void }) {
+function ResizeHandle({ rail, width, onChange }: { rail: boolean; width: Animated.Value; onChange: (rail: boolean) => void }) {
   const pan = useMemo(
     () =>
       PanResponder.create({
@@ -36,12 +36,12 @@ function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: bool
   const hoverProps = Platform.OS === 'web' ? ({ onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false), dataSet: { hoverfx: 'none' } } as object) : null;
 
   return (
-    <View
+    <Animated.View
       {...pan.panHandlers}
       {...hoverProps}
       accessibilityRole="button"
       accessibilityLabel={rail ? '사이드바 펼치기' : '사이드바 접기'}
-      style={[styles.handle, { left: (rail ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH) - 10 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}
+      style={[styles.handle, { left: Animated.subtract(width, 10) as unknown as number }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}
     >
       <View style={[styles.handleLine, hover && styles.handleOn]} />
       <View style={[styles.grip, hover && styles.gripOn]}>
@@ -49,7 +49,7 @@ function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: bool
         <View style={styles.dot} />
         <View style={styles.dot} />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -60,6 +60,19 @@ export default function ConsoleLayout() {
   const { width } = useWindowDimensions();
   const compact = width < admin.breakpoint;
   const [rail, setRail] = useState(readRail);
+  // 접고 펼 때 너비를 부드럽게 바꾼다. 접을 때는 끝난 뒤에 아이콘만 보이는 모양으로 바꾸고, 펼 때는 바로 펼친 모양으로 두어 너비가 늘며 드러난다
+  const [sideW] = useState(() => new Animated.Value(rail ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH));
+  const [railLook, setRailLook] = useState(rail);
+  const changeRail = useCallback(
+    (next: boolean) => {
+      setRail(next);
+      if (!next) setRailLook(false);
+      Animated.timing(sideW, { toValue: next ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH, duration: 240, easing: Easing.bezier(0.4, 0, 0.2, 1), useNativeDriver: false }).start(({ finished }) => {
+        if (finished && next) setRailLook(true);
+      });
+    },
+    [sideW],
+  );
 
   useEffect(() => {
     try {
@@ -73,11 +86,17 @@ export default function ConsoleLayout() {
 
   return (
     <View style={{ flex: 1, flexDirection: compact ? 'column' : 'row', backgroundColor: color.white }}>
-      <Sidebar account={session.account} compact={compact} rail={rail} />
+      {compact ? (
+        <Sidebar account={session.account} compact />
+      ) : (
+        <Animated.View style={{ width: sideW, overflow: 'hidden' }}>
+          <Sidebar account={session.account} rail={railLook} />
+        </Animated.View>
+      )}
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
-      {compact ? null : <ResizeHandle rail={rail} onChange={setRail} />}
+      {compact ? null : <ResizeHandle rail={rail} width={sideW} onChange={changeRail} />}
     </View>
   );
 }
