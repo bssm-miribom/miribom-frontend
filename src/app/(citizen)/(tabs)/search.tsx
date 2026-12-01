@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Logo } from '@/components/Logo';
+import { Icon } from '@/components/Icon';
+import { TopBar } from '@/components/TopBar';
 import { PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/ErrorState';
@@ -11,7 +12,7 @@ import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
 import { useView, viewKey } from '@/lib/replayDay';
 import { searchPlaces } from '@/lib/api';
-import { color, font, paper, radius } from '@/theme/tokens';
+import { color, font, radius } from '@/theme/tokens';
 
 // C1 검색: 이름·별칭 검색. 입력이 멈추면(300ms) 요청한다
 export default function Search() {
@@ -27,9 +28,10 @@ export default function Search() {
   const result = useAsync(() => searchPlaces(query, undefined, view), `${query}|${viewKey(view)}`);
 
   return (
-    <Screen header={<Logo />}>
+    <Screen bar={<TopBar />}>
       <ViewBanner />
       <View style={styles.field}>
+        <Icon name="search" />
         <TextInput
           value={text}
           onChangeText={setText}
@@ -75,15 +77,16 @@ export default function Search() {
 
 const styles = StyleSheet.create({
   field: {
-    marginTop: 8,
+    marginTop: 20,
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 18,
+    gap: 12,
+    paddingHorizontal: 16,
     backgroundColor: color.white,
-    borderRadius: radius.lg,
-    borderWidth: paper.borderWidth,
-    borderColor: paper.border,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: color.sky300,
   },
   input: { flex: 1, minHeight: 48, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   clear: { minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },

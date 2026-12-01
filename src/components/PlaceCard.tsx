@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CrowdStamp } from '@/components/CrowdStamp';
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import type { PlaceSearchResult } from '@/lib/api';
 import { formatDistance } from '@/lib/format/date';
@@ -25,7 +26,7 @@ export function PlaceCard({ place }: { place: PlaceSearchResult }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.info}>
-        <Text variant="name" numberOfLines={1}>
+        <Text variant="bodyBold" numberOfLines={1}>
           {place.name}
         </Text>
         <Text variant="bodySmall" color={color.textMuted} numberOfLines={1}>
@@ -34,6 +35,7 @@ export function PlaceCard({ place }: { place: PlaceSearchResult }) {
         </Text>
       </View>
       <CrowdStamp crowd={place.tomorrow.crowd} />
+      <Icon name="chevron" />
     </Pressable>
   );
 }
@@ -43,13 +45,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 84,
-    padding: 17,
+    minHeight: 82,
+    padding: 16,
     backgroundColor: color.white,
     borderRadius: radius.lg,
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
   pressed: { backgroundColor: color.sky50 },
-  info: { flex: 1, minWidth: 0, gap: 2 },
+  info: { flex: 1, minWidth: 0, gap: 4 },
 });

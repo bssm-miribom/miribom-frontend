@@ -28,3 +28,8 @@ export function getPlaceTimeSlots(id: string, view: ViewQuery = {}) {
 export function getNotices() {
   return request<Notice[]>('/notices');
 }
+
+// 홈 상단 '판정 시각' 줄용 (백엔드 GET /meta). 아직 없는 서버면 실패하므로 화면은 이 줄만 숨긴다
+export function getCitizenMeta(view: ViewQuery = {}) {
+  return request<{ meta: { judge_day: string; generated_at: string } | null }>('/meta', { query: view });
+}

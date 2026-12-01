@@ -1,11 +1,11 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
-import { Logo } from '@/components/Logo';
+import { Icon } from '@/components/Icon';
+import { TopBar } from '@/components/TopBar';
 import { PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/ErrorState';
@@ -14,8 +14,9 @@ import { Text } from '@/components/Text';
 import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
 import { useView, viewKey } from '@/lib/replayDay';
-import { getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
+import { getCitizenMeta, getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
 import { crowdLevel } from '@/theme/status';
+import { judgeTime } from '@/lib/format/date';
 import { color, paper, radius } from '@/theme/tokens';
 
 type Sort = 'name' | 'quiet' | 'near';
@@ -42,6 +43,8 @@ export default function Home() {
   const view = useView();
   const places = useAsync(() => searchPlaces('', coords ?? undefined, view), `${coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places'}|${viewKey(view)}`);
   const notices = useAsync(() => getNotices(), 'notices');
+  const meta = useAsync(() => getCitizenMeta(view).catch(() => ({ meta: null })), `meta|${viewKey(view)}`);
+  const judged = meta.state.status === 'ready' && meta.state.data.meta ? judgeTime(meta.state.data.meta.generated_at) : '';
   const [district, setDistrict] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('name');
   const [sortOpen, setSortOpen] = useState(false);
@@ -58,12 +61,16 @@ export default function Home() {
   const notice = notices.state.status === 'ready' ? notices.state.data[0] : undefined;
 
   return (
-    <Screen header={<Logo />}>
+    <Screen bar={<TopBar />}>
       <View style={styles.hero}>
+        {judged ? (
+          <Text variant="caption" color={color.sky700}>
+            {judged} 판정 (추정치)
+          </Text>
+        ) : null}
         <Text variant="handDisplay" style={styles.headline}>
-          내일 가려는 곳, 붐빌까요?
+          내일 가려는 곳,{'\n'}붐빌까요?
         </Text>
-        <Image source={require('@/../assets/images/shark.png')} style={styles.shark} contentFit="contain" accessibilityLabel="" />
       </View>
 
       <ViewBanner showEntry />
@@ -74,25 +81,29 @@ export default function Home() {
         onPress={() => router.navigate('/search')}
         style={styles.search}
       >
-        <Text color={color.textMuted}>장소 이름이나 별칭을 검색해요</Text>
+        <Icon name="search" />
+        <Text color={color.gray400} style={styles.searchText}>
+          장소 이름이나 별칭을 검색해요
+        </Text>
       </Pressable>
 
       {notice ? (
         <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={styles.notice}>
-          <Text variant="handLabel" color={color.sprout800}>
+          <Text variant="captionBold" color={color.sky700}>
             공지
           </Text>
-          <Text variant="handLabel" numberOfLines={1} style={styles.noticeText}>
+          <Text variant="bodySmall" numberOfLines={1} style={styles.noticeText}>
             {notice.title}
           </Text>
-          <Text variant="handLabel">›</Text>
+          <Icon name="chevron" />
         </Pressable>
       ) : null}
 
       <View style={styles.listHead}>
         <Text variant="handTitle">장소 둘러보기</Text>
         <Pressable onPress={() => setSortOpen(true)} accessibilityRole="button" style={styles.sort}>
-          <Text variant="handLabel">{SORTS.find((s) => s.key === sort)?.short} ▾</Text>
+          <Text variant="caption" color={color.navy900}>{SORTS.find((s) => s.key === sort)?.short}</Text>
+          <Icon name="chevronDown" />
         </Pressable>
       </View>
       <Text variant="bodySmall" color={color.textMuted}>
@@ -176,37 +187,41 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  headline: { marginTop: 8, flexShrink: 1, maxWidth: 230 },
-  shark: { width: 104, height: 104, marginTop: -8, marginRight: -8 },
+  hero: { gap: 16, paddingTop: 28 },
+  headline: { flexShrink: 1 },
   search: {
-    marginTop: 24,
-    minHeight: 52,
-    justifyContent: 'center',
-    paddingHorizontal: 18,
-    backgroundColor: color.white,
-    borderRadius: radius.lg,
-    borderWidth: paper.borderWidth,
-    borderColor: paper.border,
-  },
-  notice: {
     marginTop: 16,
-    minHeight: 52,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
-    backgroundColor: color.sprout200,
-    borderRadius: radius.lg,
+    backgroundColor: color.white,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: color.sky300,
+  },
+  searchText: { flex: 1 },
+  notice: {
+    marginTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: color.sky50,
+    borderRadius: radius.md,
   },
   noticeText: { flex: 1 },
   listHead: { marginTop: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sort: {
     minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
     backgroundColor: color.white,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },

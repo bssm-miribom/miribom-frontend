@@ -23,7 +23,7 @@ export default function NoticeDetail() {
       {q.state.status === 'ready' && !n ? <StateView title="볼 수 없는 공지예요" body="기간이 끝났거나 없어진 공지일 수 있어요" action={{ label: '공지 목록 보기', onPress: () => router.replace('/notices') }} /> : null}
       {n ? (
         <>
-          <Text variant="handTitle">{n.title}</Text>
+          <Text variant="heading">{n.title}</Text>
           <Text variant="caption" color={color.textMuted} style={styles.date}>{monthDay(n.created_at.slice(0, 10))}</Text>
           <Text>{n.body}</Text>
           {n.place_id ? (
