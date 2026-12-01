@@ -21,7 +21,6 @@ const VISIBLE_ROWS = 7;
 const FIT_PADDING = { top: 80, left: 60, right: 260, bottom: 60 };
 // 병목 기준: 1㎡당 5명 (design.md 차트 색 · 병목 기준선)
 const LIMIT_PER_M2 = 5;
-const BAR_MAX = 6;
 
 function summarySentence(s: Dashboard['summary']) {
   const parts: string[] = [];
@@ -32,7 +31,6 @@ function summarySentence(s: Dashboard['summary']) {
 }
 
 function Row({ place, view }: { place: DashboardPlace; view: Record<string, string> }) {
-  const c = stageColor[place.stage];
   const density = place.d1?.density_mid ?? null;
   const over = density !== null && density >= LIMIT_PER_M2;
   const pending = place.stage === 'pending';
@@ -54,14 +52,6 @@ function Row({ place, view }: { place: DashboardPlace; view: Record<string, stri
           <View style={styles.tags}>
             {place.is_new ? <Text variant="caption" color={color.sprout800} style={styles.tagNew}>신규</Text> : null}
             {place.new_alias ? <Text variant="caption" style={styles.tagAlias}>{place.new_alias}</Text> : null}
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.colBar}>
-        {!pending && density !== null ? (
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.min(density / BAR_MAX, 1) * 100}%`, backgroundColor: c.fill }]} />
-            <View style={styles.limit} />
           </View>
         ) : null}
       </View>
@@ -209,9 +199,8 @@ export default function AlertDashboard() {
                 <View style={styles.thead}>
                   <Text variant="caption" color={color.textMuted} style={styles.colStage}>단계</Text>
                   <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
-                  <View style={styles.colBar} />
                   <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
-                  <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>기준 초과일</Text>
+                  <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>초과일</Text>
                   <View style={{ width: 8 }} />
                 </View>
                 {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
@@ -297,7 +286,7 @@ const styles = StyleSheet.create({
   panels: { gap: 16 },
   panelsWide: { flexDirection: 'row', alignItems: 'stretch' },
   card: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
-  listCard: { width: 572 },
+  listCard: { width: 440 },
   mapCard: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.sky50, overflow: 'hidden' },
   mapCardWide: { flex: 1, minWidth: 0, height: 680 },
   mapCardNarrow: { height: 420 },
@@ -310,22 +299,18 @@ const styles = StyleSheet.create({
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 5, borderWidth: 1, borderColor: color.gray200 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  thead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
-  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
+  thead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
+  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
   rowHover: { backgroundColor: color.sky50 },
   colStage: { width: 124 },
   colPlace: { flex: 1, minWidth: 120, gap: 4 },
-  colBar: { width: 80 },
-  colDensity: { width: 100 },
-  colOver: { width: 72 },
+  colDensity: { width: 84 },
+  colOver: { width: 56 },
   nameLine: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   shrink: { flexShrink: 1 },
   tags: { flexDirection: 'row', gap: 4 },
   tagNew: { paddingHorizontal: 6, borderRadius: adminRadius.sm, backgroundColor: color.sprout200, overflow: 'hidden' },
   tagAlias: { paddingHorizontal: 6, borderRadius: adminRadius.sm, borderWidth: 1, borderColor: color.sky300 },
-  track: { height: 8, borderRadius: 4, backgroundColor: color.gray100, justifyContent: 'center' },
-  fill: { height: 8, borderRadius: 4 },
-  limit: { position: 'absolute', left: `${(LIMIT_PER_M2 / BAR_MAX) * 100}%`, top: -2, width: 1, height: 12, backgroundColor: color.navy900 },
   right: { textAlign: 'right' },
   center: { textAlign: 'center' },
   bold: { fontWeight: '700' },
