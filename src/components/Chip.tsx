@@ -12,7 +12,7 @@ export function Chip({ label, selected, onPress }: Props) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
-      style={[styles.chip, selected && styles.selected]}
+      style={({ hovered }: { hovered?: boolean }) => [styles.chip, selected && styles.selected, hovered && (selected ? styles.selectedHover : styles.hover)]}
     >
       <Text variant={selected ? 'bodySmallBold' : 'bodySmall'} color={selected ? color.navy900 : color.textMuted}>
         {label}
@@ -23,7 +23,7 @@ export function Chip({ label, selected, onPress }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 44,
+    minHeight: 39,
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: radius.sm,
@@ -32,4 +32,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.white,
   },
   selected: { backgroundColor: color.sky300, borderColor: color.sky300 },
+  hover: { backgroundColor: color.gray50, borderColor: color.gray400 },
+  selectedHover: { backgroundColor: '#8FCBEF', borderColor: '#8FCBEF' },
 });

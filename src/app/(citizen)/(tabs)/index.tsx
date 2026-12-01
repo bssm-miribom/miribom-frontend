@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -64,6 +65,16 @@ export default function Home() {
   return (
     <Screen bar={<TopBar />}>
       <View style={[styles.hero, { marginHorizontal: -pad, paddingHorizontal: pad }]}>
+        {/* 위는 하늘색, 아래로 갈수록 옅어져 흰 바탕에 녹아든다 (피그마 C0 홈과 같은 값) */}
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
+          <Defs>
+            <LinearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#DAF1FF" stopOpacity="1" />
+              <Stop offset="1" stopColor="#DAF1FF" stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroFade)" />
+        </Svg>
         {judged ? (
           <Text variant="caption" color={color.sky700}>
             {judged} 판정 (추정치)
@@ -80,16 +91,16 @@ export default function Home() {
         accessibilityRole="search"
         accessibilityLabel="장소 이름이나 별칭을 검색해요"
         onPress={() => router.navigate('/search')}
-        style={styles.search}
+        style={({ hovered }: { hovered?: boolean }) => [styles.search, hovered && styles.searchHover]}
       >
         <Icon name="search" />
-        <Text color={color.gray400} style={styles.searchText}>
+        <Text variant="bodySmall" color={color.gray500} style={styles.searchText}>
           장소 이름이나 별칭을 검색해요
         </Text>
       </Pressable>
 
       {notice ? (
-        <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={styles.notice}>
+        <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={({ hovered }: { hovered?: boolean }) => [styles.notice, hovered && styles.noticeHover]}>
           <Text variant="captionBold" color={color.sky700}>
             공지
           </Text>
@@ -102,7 +113,7 @@ export default function Home() {
 
       <View style={styles.listHead}>
         <Text variant="handTitle">장소 둘러보기</Text>
-        <Pressable onPress={() => setSortOpen(true)} accessibilityRole="button" style={styles.sort}>
+        <Pressable onPress={() => setSortOpen(true)} accessibilityRole="button" style={({ hovered }: { hovered?: boolean }) => [styles.sort, hovered && styles.sortHover]}>
           <Text variant="caption" color={color.navy900}>{SORTS.find((s) => s.key === sort)?.short}</Text>
           <Icon name="chevronDown" />
         </Pressable>
@@ -188,7 +199,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 16, paddingTop: 28, paddingBottom: 24, backgroundColor: color.sky50, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
+  hero: { gap: 16, paddingTop: 28, paddingBottom: 24 },
   headline: { flexShrink: 1 },
   search: {
     marginTop: 20,
@@ -199,9 +210,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     backgroundColor: color.white,
     borderRadius: 9,
-    borderWidth: 2,
-    borderColor: color.sky300,
+    borderWidth: paper.borderWidth,
+    borderColor: paper.border,
   },
+  searchHover: { borderColor: color.gray400, backgroundColor: color.gray50 },
   searchText: { flex: 1 },
   notice: {
     marginTop: 24,
@@ -213,10 +225,11 @@ const styles = StyleSheet.create({
     backgroundColor: color.sprout200,
     borderRadius: 8,
   },
+  noticeHover: { backgroundColor: '#D3EBA6' },
   noticeText: { flex: 1 },
   listHead: { marginTop: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sort: {
-    minHeight: 44,
+    minHeight: 39,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -226,6 +239,7 @@ const styles = StyleSheet.create({
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
+  sortHover: { backgroundColor: color.gray50, borderColor: color.gray400 },
   filters: { gap: 8, paddingVertical: 12 },
   list: { gap: 12 },
   dim: { flex: 1, backgroundColor: 'rgba(27,47,74,0.4)' },

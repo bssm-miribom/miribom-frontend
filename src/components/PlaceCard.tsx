@@ -23,7 +23,7 @@ export function PlaceCard({ place }: { place: PlaceSearchResult }) {
       accessibilityRole="link"
       accessibilityLabel={`${place.name}, 내일 ${place.tomorrow.label}`}
       onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.card, hovered && styles.hover, pressed && styles.pressed]}
     >
       <View style={styles.info}>
         <Text variant="bodyBold" numberOfLines={1}>
@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
+  hover: { backgroundColor: color.gray50, borderColor: color.gray400 },
   pressed: { backgroundColor: color.sky50 },
   info: { flex: 1, minWidth: 0, gap: 4 },
 });

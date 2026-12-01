@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Chip } from '@/components/Chip';
 import { CrowdMap } from '@/components/CrowdMap';
 import type { MapPoint } from '@/components/CrowdMap.types';
 import { TopBar } from '@/components/TopBar';
@@ -20,12 +19,20 @@ import { color, paper, radius, screenPadding } from '@/theme/tokens';
 
 const DAYS = [0, 1, 2];
 
+// "2026-09-27" → "09.27 토"
+function shortDate(date: string) {
+  const [, m, d] = date.split('-');
+  const w = '일월화수목금토'[new Date(`${date}T00:00:00+09:00`).getDay()];
+  return `${m}.${d} ${w}`;
+}
+
 // C3 지도: 날짜 칩(내일·모레·글피)으로 마커 색이 그 날 혼잡으로 바뀐다. 장소를 누르면 하단 시트 → C2
 export default function MapTab() {
   const { width } = useWindowDimensions();
   const pad = screenPadding(width);
   const [day, setDay] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [noteOpen, setNoteOpen] = useState(true);
 
   const view = useView();
   const data = useAsync(async () => {
@@ -55,10 +62,23 @@ export default function MapTab() {
       <TopBar />
       <View style={{ paddingTop: 12, paddingHorizontal: pad, backgroundColor: paper.bg }}>
         <ViewBanner />
-        <View style={styles.chips}>
-          {DAYS.map((i) => (
-            <Chip key={i} label={dayName(i)} selected={day === i} onPress={() => setDay(i)} />
-          ))}
+        <View style={styles.seg} accessibilityRole="tablist">
+          {DAYS.map((i) => {
+            const date = rows.find((r) => r.forecast)?.forecast?.days[i]?.date;
+            const on = day === i;
+            return (
+              <Pressable
+                key={i}
+                onPress={() => setDay(i)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={({ hovered }: { hovered?: boolean }) => [styles.segItem, on && styles.segOn, !on && hovered && styles.segHover]}
+              >
+                <Text variant={on ? 'bodySmallBold' : 'bodySmall'} color={on ? color.navy900 : color.textMuted}>{dayName(i)}</Text>
+                {date ? <Text variant="caption" color={on ? color.sky700 : color.gray400}>{shortDate(date)}</Text> : null}
+              </Pressable>
+            );
+          })}
         </View>
       </View>
 
@@ -99,11 +119,17 @@ export default function MapTab() {
                 <Text variant="handLabel">혼잡 안내 보기</Text>
               </Pressable>
             </View>
-          ) : (
-            <View style={[styles.note, { left: pad, right: pad }]}>
-              <Text variant="caption" color={color.textMuted}>예측에 기반한 추정치이며 실제와 다를 수 있어요.</Text>
-            </View>
-          )}
+          ) : noteOpen ? (
+            <Pressable
+              onPress={() => setNoteOpen(false)}
+              accessibilityRole="button"
+              accessibilityLabel="안내 닫기"
+              style={({ hovered }: { hovered?: boolean }) => [styles.note, { left: pad, right: pad }, hovered && styles.noteHover]}
+            >
+              <Text variant="caption" color={color.textMuted} style={styles.flex}>예측에 기반한 추정치이며 실제와 다를 수 있어요.</Text>
+              <Text variant="caption" color={color.gray400}>✕</Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
     </View>
@@ -112,7 +138,10 @@ export default function MapTab() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: paper.bg },
-  chips: { flexDirection: 'row', gap: 8, paddingBottom: 12 },
+  seg: { flexDirection: 'row', gap: 4, padding: 4, marginBottom: 12, borderRadius: 10, backgroundColor: color.gray100 },
+  segItem: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 7, borderWidth: 1, borderColor: 'transparent' },
+  segOn: { backgroundColor: color.white, borderColor: color.gray200 },
+  segHover: { backgroundColor: color.gray50 },
   mapWrap: { flex: 1 },
   flex: { flex: 1 },
   legend: { position: 'absolute', top: 12, flexDirection: 'row', gap: 12, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
@@ -122,5 +151,6 @@ const styles = StyleSheet.create({
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   badge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm },
   cta: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.sky300 },
-  note: { position: 'absolute', bottom: 12, padding: 10, borderRadius: radius.md, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  note: { position: 'absolute', bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.md, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  noteHover: { backgroundColor: color.gray50, borderColor: color.gray400 },
 });
