@@ -1,154 +1,108 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { AppText, Icon } from '@/components/ui';
-import { color, radius, type } from '@/constants/theme';
+import { Text } from '@/components/Text';
+import { useAsync } from '@/hooks/useAsync';
 import { ApiError, createAlias, getAdminPlaces } from '@/lib/api';
-import { useApi } from '@/lib/useApi';
+import { color, font, radius } from '@/theme/tokens';
 
-type Props = { visible: boolean; onClose: () => void; onDone?: () => void };
+function errorText(e: unknown) {
+  if (e instanceof ApiError) {
+    if (e.status === 409) return { dup: true, text: '이미 등록된 별칭입니다. 다른 이름을 입력해 주세요.' };
+    if (e.status === 403) return { dup: false, text: '별칭 등록은 부산시 계정만 할 수 있습니다.' };
+    if (e.status === 0) return { dup: false, text: '서버에 연결할 수 없습니다. 네트워크를 확인해 주십시오.' };
+  }
+  return { dup: false, text: '등록하지 못했습니다. 잠시 후 다시 시도해 주십시오.' };
+}
 
-/** A2 별칭 등록: '부캉이'처럼 새로 뜬 이름을 실제 장소에 연결 (부산시만) */
-export function AliasModal({ visible, onClose, onDone }: Props) {
-  const places = useApi(() => (visible ? getAdminPlaces() : Promise.resolve([])), [visible]);
+// 별칭 등록 창(부산시만): 별칭 + 관할 안의 장소. 등록하면 대시보드에 1단계로 바로 표시된다
+export function AliasModal({ onClose }: { onClose: (created: boolean) => void }) {
+  const places = useAsync(() => getAdminPlaces(), 'admin-places');
   const [alias, setAlias] = useState('');
-  const [filter, setFilter] = useState('');
   const [placeId, setPlaceId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [error, setError] = useState<{ dup: boolean; text: string } | null>(null);
 
-  const list = (places.data ?? []).filter(
-    (p) => !filter || p.name.includes(filter) || p.aliases.some((a) => a.includes(filter)),
-  );
-  const canSubmit = alias.trim() !== '' && placeId && !busy;
-
-  const submit = async () => {
-    if (!canSubmit) return;
+  async function submit() {
+    if (busy) return;
+    if (!alias.trim()) return setError({ dup: false, text: '별칭을 입력해 주십시오.' });
+    if (!placeId) return setError({ dup: false, text: '별칭을 붙일 장소를 선택해 주십시오.' });
     setBusy(true);
-    setMessage(null);
+    setError(null);
     try {
-      const res = await createAlias({ alias: alias.trim(), place_id: placeId });
-      const name = places.data?.find((p) => p.id === placeId)?.name ?? placeId;
-      setMessage({ ok: true, text: `'${res.alias}'을(를) ${name}에 연결했습니다. ${res.applies_from} 판정부터 검색어에 반영됩니다.` });
-      setAlias('');
-      onDone?.();
+      await createAlias({ alias: alias.trim(), place_id: placeId });
+      onClose(true);
     } catch (e) {
-      const err = e instanceof ApiError ? e : null;
-      setMessage({ ok: false, text: err?.status === 409 ? '이미 등록된 별칭입니다.' : (err?.detail ?? '등록하지 못했습니다.') });
-    } finally {
+      setError(errorText(e));
       setBusy(false);
     }
-  };
-
-  const close = () => {
-    setMessage(null);
-    onClose();
-  };
+  }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
-      <Pressable style={styles.backdrop} onPress={close}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
-          <View style={styles.head}>
-            <AppText variant="h2">별칭 등록</AppText>
-            <Pressable onPress={close} accessibilityLabel="닫기" style={styles.close}>
-              <Icon name="clear" size={14} />
+    <Modal visible transparent animationType="fade" onRequestClose={() => onClose(false)}>
+      <Pressable style={styles.dim} onPress={() => onClose(false)} accessibilityLabel="닫기" />
+      <View style={styles.center} pointerEvents="box-none">
+        <View style={styles.box} accessibilityViewIsModal>
+          <Text variant="heading" accessibilityRole="header">별칭 등록</Text>
+
+          <Text variant="bodySmall" style={styles.bold}>별칭</Text>
+          <TextInput
+            value={alias}
+            onChangeText={(v) => { setAlias(v); setError(null); }}
+            placeholder="예: 부캉이"
+            placeholderTextColor={color.gray400}
+            accessibilityLabel="별칭"
+            style={[styles.input, error?.dup && styles.inputError]}
+          />
+          {error?.dup ? <Text variant="caption" color="#A93320" accessibilityRole="alert">{error.text}</Text> : null}
+
+          <Text variant="bodySmall" style={[styles.bold, styles.gap]}>장소</Text>
+          {places.state.status === 'loading' ? <Text variant="caption" color={color.textMuted}>장소 목록을 불러오는 중입니다.</Text> : null}
+          {places.state.status === 'error' ? (
+            <Pressable onPress={places.reload} accessibilityRole="button"><Text variant="caption" color={color.sky700}>장소 목록을 불러오지 못했습니다. 다시 시도</Text></Pressable>
+          ) : null}
+          {places.state.status === 'ready' ? (
+            <ScrollView style={styles.list} accessibilityRole="radiogroup">
+              {places.state.data.map((p) => (
+                <Pressable key={p.id} onPress={() => { setPlaceId(p.id); setError(null); }} accessibilityRole="radio" accessibilityState={{ selected: placeId === p.id }} style={[styles.option, placeId === p.id && styles.optionOn]}>
+                  <Text variant="bodySmall" style={placeId === p.id ? styles.bold : undefined}>{p.name}</Text>
+                  <Text variant="caption" color={color.textMuted}>{p.district}{p.aliases.length ? ` · ${p.aliases.join(', ')}` : ''}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+
+          <View style={styles.info}>
+            <Text variant="caption" color={color.sky700}>등록하면 경보 대시보드에 1단계로 바로 표시됩니다. 검색어에는 다음 06시 판정부터 반영됩니다.</Text>
+          </View>
+          {error && !error.dup ? <Text variant="caption" color="#A93320" accessibilityRole="alert">{error.text}</Text> : null}
+
+          <View style={styles.actions}>
+            <Pressable onPress={() => onClose(false)} accessibilityRole="button" style={[styles.btn, styles.secondary]}><Text variant="name">취소</Text></Pressable>
+            <Pressable onPress={submit} disabled={busy} accessibilityRole="button" accessibilityState={{ busy }} style={[styles.btn, styles.primary]}>
+              <Text variant="name">{busy ? '등록하는 중입니다' : '등록'}</Text>
             </Pressable>
           </View>
-          <AppText variant="bodySm" color={color.textSecondary}>
-            새로 뜬 별칭을 실제 장소에 연결합니다. 등록하면 대시보드에 바로 표시되고, 다음 날 판정부터 검색어에 반영됩니다.
-          </AppText>
-
-          <View style={styles.field}>
-            <AppText variant="caption" color={color.textSecondary}>
-              별칭
-            </AppText>
-            <TextInput
-              style={styles.input}
-              value={alias}
-              onChangeText={setAlias}
-              placeholder="예: 부캉이"
-              placeholderTextColor={color.textDisabled}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <AppText variant="caption" color={color.textSecondary}>
-              연결할 장소
-            </AppText>
-            <View style={[styles.input, styles.row]}>
-              <Icon name="search" size={18} />
-              <TextInput
-                style={styles.inputText}
-                value={filter}
-                onChangeText={setFilter}
-                placeholder="장소 이름으로 찾기"
-                placeholderTextColor={color.textDisabled}
-              />
-            </View>
-            <ScrollView style={styles.list}>
-              {places.loading && <ActivityIndicator color={color.textLink} style={styles.pad} />}
-              {list.map((p) => {
-                const on = p.id === placeId;
-                return (
-                  <Pressable key={p.id} onPress={() => setPlaceId(p.id)} style={[styles.place, on && styles.placeOn]}>
-                    <AppText variant="bodySm">{p.name}</AppText>
-                    <AppText variant="caption" color={color.textSecondary} numberOfLines={1} style={styles.flex}>
-                      {p.district}
-                      {p.aliases.length ? ` · ${p.aliases.join(', ')}` : ''}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
-
-          {message && (
-            <AppText variant="bodySm" color={message.ok ? color.badgeNewText : '#A93320'}>
-              {message.text}
-            </AppText>
-          )}
-
-          <Pressable style={[styles.submit, !canSubmit && styles.disabled]} disabled={!canSubmit} onPress={submit}>
-            {busy ? <ActivityIndicator color={color.textPrimary} /> : <AppText variant="h3">등록</AppText>}
-          </Pressable>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(27,47,74,0.32)', alignItems: 'center', justifyContent: 'center' },
-  sheet: {
-    width: 480,
-    maxWidth: '92%',
-    gap: 16,
-    padding: 28,
-    borderRadius: radius.lg,
-    backgroundColor: color.bgDefault,
-    boxShadow: '0 8px 24px rgba(27,47,74,0.12)',
-  },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  close: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.bgMuted, alignItems: 'center', justifyContent: 'center' },
-  field: { gap: 8 },
-  input: {
-    ...type.body,
-    height: 48,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: color.borderDefault,
-    borderRadius: radius.md,
-    color: color.textPrimary,
-    outlineStyle: 'none',
-  } as object,
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  inputText: { ...type.body, flex: 1, height: '100%', color: color.textPrimary, outlineStyle: 'none' } as object,
-  list: { maxHeight: 220, borderWidth: 1, borderColor: color.borderDefault, borderRadius: radius.md },
-  pad: { padding: 16 },
-  place: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10 },
-  placeOn: { backgroundColor: color.bgBrandSubtle },
-  flex: { flex: 1 },
-  submit: { height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: color.bgBrand },
-  disabled: { opacity: 0.6 },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  box: { width: '100%', maxWidth: 520, padding: 24, gap: 8, borderRadius: radius.lg, backgroundColor: color.white },
+  bold: { fontWeight: '700' },
+  gap: { marginTop: 8 },
+  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  inputError: { borderColor: '#E0533D' },
+  list: { maxHeight: 200, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
+  option: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: color.gray100 },
+  optionOn: { backgroundColor: color.sky50 },
+  info: { marginTop: 8, padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
+  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md },
+  primary: { backgroundColor: color.sky300 },
+  secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
 });

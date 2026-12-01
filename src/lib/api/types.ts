@@ -134,19 +134,23 @@ export type Place = {
 
 export type PlaceWithAliases = Place & { aliases: string[] };
 
+export type ChecklistSummary = { id: number; done: number; total: number };
+
 export type PlaceDetail = {
   meta: JudgeMeta;
   place: PlaceWithAliases;
   stage: Stage;
   reason: string;
-  worst_case?: string | null;
-  missing?: string[];
+  /** 최악 시나리오 값(재현·시나리오용). 보통 null */
+  worst_case: unknown | null;
+  /** 판정에 빠진 값 (판정 보류 장소) */
+  missing: string[];
   surge: { ratio: number; top1pct: number; year_max: number; reason: string };
-  /** v0.3 */
-  intent?: { posts: number | null; ratio: number | null; model: string | null } | null;
+  /** 방문 의도 분류 전이면 값이 모두 null (객체는 항상 옴) */
+  intent: { posts: number | null; ratio: number | null; model: string | null } | null;
   /** 최근 7일. 날짜는 자료 기준일(D-1) */
   trend: { date: DateString; surge_ratio: number; intent_posts?: number | null }[];
-  /** 협력기관 실측 회신 (판정일 전날까지) */
+  /** 관할 기관 회신값. 없으면 빈 배열 */
   actual_visitors: { date: DateString; visitors: number; source?: string }[];
   forecasts: Forecast[];
   bottleneck: {
@@ -157,26 +161,11 @@ export type PlaceDetail = {
     limit_visitors: number | null;
     estimated: boolean;
   } | null;
-  weather_source: string;
-  checklist?: { id: number; done: number; total: number } | null;
-};
-
-// 대응 점검표 (v0.3, 5장)
-
-export type ChecklistItem = {
-  id: string;
-  label: string;
-  done: boolean;
-  by: string | null;
-  at: DateTimeString | null;
-};
-
-export type Checklist = {
-  id: number;
-  place_id: string;
-  judge_day: DateString;
-  level: string;
-  items: ChecklistItem[];
+  /** 조치 요청 전이면 null */
+  checklist?: ChecklistSummary | null;
+  /** 사람이 정한 대응 수준 */
+  response_level?: ResponseLevel | null;
+  weather_source?: string;
 };
 
 export type AliasRequest = { alias: string; place_id: string };
@@ -218,16 +207,123 @@ export type CrowdDay = {
 };
 
 export type PlaceSearchResult = Place & {
+  /** WGS84. 좌표 없는 장소는 null */
+  lat: number | null;
+  lon: number | null;
+  /** 내 위치(lat·lon 쿼리)를 줬을 때만. 직선 거리(m) */
+  distance_m: number | null;
   matched_alias: string | null;
   tomorrow: CrowdDay;
 };
 
+export type PlaceWithCoords = Place & { lat: number | null; lon: number | null };
+
+export type TimeSlotName = 'morning' | 'lunch' | 'afternoon' | 'evening';
+
+export type TimeSlot = {
+  slot: TimeSlotName;
+  label: string;
+  start: string;
+  end: string;
+  /** 하루 중 그 시간대 도착 비중. 막대 높이용 (4개 합 < 1) */
+  share: number;
+  crowd: NonNullable<Crowd>;
+  crowd_label: string;
+};
+
+export type TimeSlotDay = {
+  date: DateString;
+  day_type: 'rest' | 'work';
+  slots: TimeSlot[];
+  /** 다 같으면 null */
+  least_crowded_slot: TimeSlotName | null;
+};
+
+export type PlaceTimeSlots = {
+  meta: JudgeMeta;
+  place: PlaceWithCoords;
+  /** false면 days가 빈 배열. 카드를 숨긴다 */
+  available: boolean;
+  days: TimeSlotDay[];
+  method: { source: string; period: [DateString, DateString]; stations: string[]; note: string };
+  disclaimer: string;
+};
+
 export type PlaceForecast = {
   meta: JudgeMeta;
-  place: Place;
+  place: PlaceWithCoords;
   days: CrowdDay[];
   /** 3일이 다 같은 단계면 null */
   least_crowded: DateString | null;
   notices: Notice[];
   disclaimer: string;
+};
+
+// 대응 (조치 요청)
+
+export type ResponseLevel = 'none' | 'stage1' | 'stage2' | 'stage3';
+
+export type ResponseRequest = {
+  judge_day: DateString;
+  level: ResponseLevel;
+  note?: string;
+  /** 알림 받을 기관 코드 */
+  request_to: string[];
+};
+
+export type ResponseResult = {
+  id: number;
+  level: ResponseLevel;
+  decided_by: string;
+  decided_at: DateTimeString;
+  requests: { org: string; status: string }[];
+};
+
+// 판정 실행 기록 (GET /admin/runs)
+export type Run = {
+  id: number;
+  trigger: 'schedule' | 'manual' | 'replay';
+  judge_day: DateString;
+  status: 'running' | 'ok' | 'failed';
+  places?: number;
+  failed?: number;
+  error?: string | null;
+  started_at?: DateTimeString;
+  finished_at?: DateTimeString | null;
+};
+
+// 대응 점검표 (GET /admin/checklists)
+export type ChecklistItem = { id: string; label: string; done: boolean; by: string | null; at: DateTimeString | null };
+export type Checklist = { id: number; place_id: string; judge_day: DateString; level: ResponseLevel; items: ChecklistItem[] };
+
+// 보낸 알림 기록 (GET /admin/notifications)
+export type Notification = {
+  place_id: string;
+  org: string;
+  channel: string | null;
+  stage: Stage;
+  sent_at: DateTimeString;
+  status: 'dry_run' | 'no_contact' | 'sent' | 'failed';
+  reason?: 'auto' | 'request';
+};
+
+// 병목 구간 지정 (PUT /admin/places/{id}/bottleneck). 다각형 대신 면적을 직접 보낼 수 있다
+export type BottleneckRequest = {
+  name: string;
+  area_m2?: number | null;
+  polygon?: [number, number][] | null;
+  peak_share?: number | null;
+  bottleneck_share?: number | null;
+};
+
+// 새 장소 (POST /admin/places)
+export type PlaceCreateRequest = {
+  id: string;
+  name: string;
+  district?: string | null;
+  lat?: number | null;
+  lon?: number | null;
+  keywords: string[];
+  base_rest?: number | null;
+  base_work?: number | null;
 };

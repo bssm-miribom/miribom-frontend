@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import type { ViewQuery } from './api/citizen';
 import { setPref, usePref } from './prefs';
 
@@ -21,8 +23,11 @@ export function useScenarioKey(): string | undefined {
 export function useView(): ViewQuery {
   const replayDay = useReplayDay();
   const scenario = useScenarioKey();
-  return scenario ? { scenario } : replayDay ? { replay_day: replayDay } : {};
+  return useMemo(() => (scenario ? { scenario } : replayDay ? { replay_day: replayDay } : {}), [replayDay, scenario]);
 }
+
+/** useAsync의 key에 붙이는 보기 구분자 */
+export const viewKey = (v: ViewQuery) => v.scenario ?? v.replay_day ?? 'today';
 
 export function setReplayDay(day: string | null) {
   setPref('scenarioKey', []);

@@ -1,277 +1,150 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import * as Clipboard from 'expo-clipboard';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CitizenFrame } from '@/components/citizen/CitizenFrame';
-import { ReplayBanner } from '@/components/citizen/ReplayBanner';
-import { AppText, Icon } from '@/components/ui';
-import { crowdKey, crowdRank, crowdTone } from '@/constants/colors';
-import { color, radius } from '@/constants/theme';
-import { getPlaceForecast, type CrowdDay, type PlaceForecast } from '@/lib/api';
-import { mmdd, relativeDay, stamp, weekday } from '@/lib/format';
-import { useView } from '@/lib/replayDay';
-import { shareLink } from '@/lib/share';
-import { useApi } from '@/lib/useApi';
+import { Screen } from '@/components/Screen';
+import { ErrorState } from '@/components/ErrorState';
+import { StateView } from '@/components/StateView';
+import { Toast } from '@/components/Toast';
+import { Text } from '@/components/Text';
+import { TimeSlotCard } from '@/components/TimeSlotCard';
+import { ViewBanner } from '@/components/ViewBanner';
+import { useAsync } from '@/hooks/useAsync';
+import { useView, viewKey } from '@/lib/replayDay';
+import { getPlaceForecast, getPlaceTimeSlots, type CrowdDay } from '@/lib/api';
+import { dayName, judgeTime, monthDay } from '@/lib/format/date';
+import { crowdColor, crowdLevel, crowdName, crowdPending } from '@/theme/status';
+import { color, paper, radius } from '@/theme/tokens';
 
-// C2 장소 혼잡 안내 (3일 혼잡 카드)
-export default function PlaceCrowd() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
-  const view = useView();
-  const special = !!(view.replay_day || view.scenario); // 시연용 보기 중
-  const { data, error, loading, reload } = useApi(() => getPlaceForecast(id, view), [id, view.replay_day, view.scenario]);
-  const [toast, setToast] = useState<string | null>(null);
-
-  const onShare = async () => {
-    const msg = await shareLink(data ? `${data.place.name} 혼잡 예보 · 미리봄` : '미리봄');
-    if (msg) {
-      setToast(msg);
-      setTimeout(() => setToast(null), 2500);
-    }
-  };
-
+function DayRow({ day, index }: { day: CrowdDay; index: number }) {
+  const c = day.crowd ? crowdColor[day.crowd] : crowdPending;
+  const filled = day.crowd ? crowdLevel[day.crowd] : 0;
   return (
-    <CitizenFrame
-      header={
-        <View style={styles.topBar}>
-          <StatusBar style="dark" />
-          <Pressable
-            style={styles.iconBtn}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            accessibilityLabel="뒤로">
-            <Icon name="back" size={22} />
-          </Pressable>
-          <Pressable style={styles.iconBtn} onPress={onShare} accessibilityLabel="공유">
-            <Icon name="share" size={22} />
-          </Pressable>
-        </View>
-      }>
-      {toast && (
-        <View style={styles.toast}>
-          <AppText variant="caption" color={color.textInverse}>
-            {toast}
-          </AppText>
-        </View>
-      )}
-      {special && (
-        <View style={styles.replay}>
-          <ReplayBanner scenario={data?.meta.scenario} />
-        </View>
-      )}
-      {loading && <ActivityIndicator color={color.textLink} style={styles.loader} />}
-      {error && (
-        <View style={styles.pad}>
-          <AppText variant="body" color={color.textSecondary}>
-            {error.status === 404
-              ? special
-                ? '이 시연 결과가 서버에 없어요.'
-                : '장소를 찾을 수 없어요.'
-              : '예보를 불러오지 못했어요.'}
-          </AppText>
-          {error.status !== 404 && (
-            <Pressable onPress={reload}>
-              <AppText variant="bodySm" color={color.textLink}>
-                다시 시도
-              </AppText>
-            </Pressable>
-          )}
-        </View>
-      )}
-      {data && <Forecast data={data} />}
-    </CitizenFrame>
-  );
-}
-
-type Rel = (date: string) => string;
-
-function Forecast({ data }: { data: PlaceForecast }) {
-  const { place, days, least_crowded, notices } = data;
-  // 예보 날짜는 판정일 다음 날부터라서 판정일 기준으로 내일·모레를 붙임
-  const rel: Rel = (date) => relativeDay(date, data.meta.judge_day);
-  const summary = summarize(days, least_crowded, rel);
-  const tone = crowdTone[summary.tone];
-  const hasBusy = days.some((d) => crowdRank[crowdKey(d.crowd)] >= 2);
-
-  return (
-    <>
-      <View style={styles.title}>
-        <AppText variant="caption" color={color.textSecondary}>
-          부산 {place.district}
-        </AppText>
-        <AppText variant="h1">{place.name}</AppText>
+    <View style={styles.dayRow} accessibilityLabel={`${dayName(index)} ${day.crowd ? crowdName[day.crowd] : '준비 중'}`}>
+      <View style={styles.dayName}>
+        <Text variant="handLabel">{dayName(index)}</Text>
+        <Text variant="caption" color={color.textMuted}>{monthDay(day.date)}</Text>
       </View>
-
-      <View style={styles.block}>
-        <View style={[styles.summary, { backgroundColor: tone.bg }]}>
-          <Icon name={summary.tone === 'busy' ? 'infoBusy' : 'info'} size={22} />
-          <View style={styles.summaryText}>
-            <AppText variant="h3" color={tone.text}>
-              {summary.title}
-            </AppText>
-            <AppText variant="caption" color={tone.text}>
-              {summary.sub}
-            </AppText>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.forecast}>
-        <View style={styles.forecastHead}>
-          <AppText variant="h3">3일 예상 혼잡</AppText>
-          <AppText variant="metric" color={color.textSecondary}>
-            {data.meta.replay ? `${data.meta.judge_day.replace(/-/g, '.')} 07:00` : stamp(data.meta.generated_at)} 기준
-          </AppText>
-        </View>
-        {days.map((day) => (
-          <DayRow key={day.date} day={day} rel={rel} />
+      <View style={styles.cells}>
+        {[1, 2, 3].map((n) => (
+          <View key={n} style={[styles.cell, { backgroundColor: n <= filled ? c.bar : color.gray100 }]} />
         ))}
       </View>
-
-      {notices.length > 0 && (
-        <View style={styles.notices}>
-          {notices.map((n) => (
-            <View key={n.id} style={styles.notice}>
-              <AppText variant="caption" color={color.textLink}>
-                공지
-              </AppText>
-              <AppText variant="h3">{n.title}</AppText>
-              <AppText variant="bodySm" color={color.textSecondary}>
-                {n.body}
-              </AppText>
-            </View>
-          ))}
-        </View>
-      )}
-
-      <View style={styles.bottom}>
-        <View style={styles.recommend}>
-          <AppText variant="caption" color={color.textLink}>
-            방문 추천
-          </AppText>
-          <AppText variant="h3">
-            {least_crowded
-              ? `${rel(least_crowded)}(${mmdd(least_crowded)} ${weekday(least_crowded)})에 방문해 보세요`
-              : '3일 모두 비슷해요. 편한 날 방문해 보세요'}
-          </AppText>
-          {hasBusy && (
-            <View style={styles.tip}>
-              <Icon name="bus" size={16} />
-              <AppText variant="caption" color={color.textSecondary} style={styles.flex}>
-                붐비는 날엔 주변 주차장이 일찍 차요. 대중교통을 이용해 주세요.
-              </AppText>
-            </View>
-          )}
-        </View>
-        <View style={styles.disclaimer}>
-          <Icon name="info" size={16} />
-          <AppText variant="caption" color={color.textSecondary} style={styles.flex}>
-            네이버 검색량 같은 온라인 관심도로 예측한 추정치예요. 실제 현장과 다를 수 있어요. 매일 07시에 새로 나와요.
-          </AppText>
-        </View>
-      </View>
-    </>
-  );
-}
-
-// 막대 3칸 중 채우는 칸 수
-const FILLED = { none: 0, free: 1, normal: 2, busy: 3, very_busy: 3 } as const;
-
-function DayRow({ day, rel }: { day: CrowdDay; rel: Rel }) {
-  const key = crowdKey(day.crowd);
-  const tone = crowdTone[key];
-  return (
-    <View style={styles.dayRow}>
-      <View style={styles.dayLabel}>
-        <AppText variant="h3">{rel(day.date)}</AppText>
-        <AppText variant="caption" color={color.textSecondary}>
-          {mmdd(day.date)} {weekday(day.date)}
-        </AppText>
-      </View>
-      <View style={styles.bars}>
-        {[0, 1, 2].map((i) => (
-          <View key={i} style={[styles.bar, { backgroundColor: i < FILLED[key] ? tone.fill : color.bgMuted }]} />
-        ))}
-      </View>
-      <AppText variant="h3" color={tone.text} align="right" style={styles.dayValue}>
-        {day.crowd ? day.label : '준비 중'}
-      </AppText>
+      <Text variant="name" color={c.text} style={styles.dayLabel}>
+        {day.crowd ? crowdName[day.crowd] : '준비 중'}
+      </Text>
     </View>
   );
 }
 
-/** 받침 있으면 '은', 없으면 '는' */
-function topic(word: string) {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 !== 0 ? '은' : '는';
-}
+// C2 장소 혼잡 안내: 3일 혼잡, 방문 추천, 내일 시간대별, 추정치 안내. 데이터 화면이라 봄 장식은 넣지 않는다
+export default function PlaceCrowd() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const view = useView();
+  const forecast = useAsync(() => getPlaceForecast(id, view), `${id}|${viewKey(view)}`);
+  const slots = useAsync(() => getPlaceTimeSlots(id, view), `${id}|${viewKey(view)}`);
+  const [toast, setToast] = useState<string | null>(null);
 
-function summarize(days: CrowdDay[], least: string | null, rel: Rel) {
-  const known = days.filter((d) => d.crowd);
-  if (known.length === 0) {
-    return { tone: 'none' as const, title: '아직 예보를 준비하고 있어요', sub: '매일 07시에 새 예보가 나와요.' };
-  }
-  const worst = known.reduce((a, b) => (crowdRank[crowdKey(b.crowd)] > crowdRank[crowdKey(a.crowd)] ? b : a));
-  const tone = crowdKey(worst.crowd);
-  const leastText = least ? `${rel(least)}${topic(rel(least))} 비교적 여유로워요.` : '';
+  const back = (
+    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="뒤로" style={styles.back}>
+      <Text variant="handLabel">‹ 뒤로</Text>
+    </Pressable>
+  );
 
-  const busy = known.filter((d) => crowdRank[crowdKey(d.crowd)] >= 2);
-  if (busy.length === 0) {
-    const title = tone === 'free' ? '3일 동안 여유로울 것 같아요' : '크게 붐비지는 않을 것 같아요';
-    return { tone, title, sub: leastText || '편한 날 방문해 보세요.' };
+  if (forecast.state.status === 'loading') return <Screen header={back}><StateView title="불러오는 중이에요" /></Screen>;
+  if (forecast.state.status === 'error') {
+    const notFound = forecast.state.message && /404|없/.test(forecast.state.message);
+    return (
+      <Screen header={back}>
+        {notFound ? (
+          <StateView title="볼 수 없는 장소예요" body="주소가 바뀌었거나 없어진 장소일 수 있어요" action={{ label: '전체 장소 둘러보기', onPress: () => router.replace('/') }} />
+        ) : (
+          <ErrorState message={forecast.state.message} what="혼잡 안내" onRetry={forecast.reload} />
+        )}
+      </Screen>
+    );
   }
-  const word = busy.length === days.length ? '3일 내내' : busy.map((d) => rel(d.date)).join('과 ');
-  const verb = tone === 'very_busy' ? '많이 붐빌 것 같아요' : '붐빌 것 같아요';
-  const title = busy.length === days.length ? `${word} ${verb}` : `${word}${topic(word)} ${verb}`;
-  return { tone, title, sub: leastText || '3일 모두 비슷하게 붐벼요.' };
+
+  const f = forecast.state.data;
+  const worst = f.days.reduce<CrowdDay | null>((a, d) => (d.crowd && (!a || !a.crowd || crowdLevel[d.crowd] > crowdLevel[a.crowd]) ? d : a), null);
+  const worstIdx = worst ? f.days.indexOf(worst) : -1;
+  const least = f.least_crowded ? f.days.findIndex((d) => d.date === f.least_crowded) : -1;
+  const ready = f.days.every((d) => d.crowd);
+  const same = ready && f.days.every((d) => d.crowd === f.days[0].crowd);
+
+  return (
+    <Screen header={back}>
+      <ViewBanner scenario={f.meta.scenario} />
+      <View style={styles.titleRow}>
+        <Text variant="handTitle" style={styles.title}>{f.place.name}</Text>
+        <Pressable
+          onPress={async () => {
+            await Clipboard.setStringAsync(typeof window !== 'undefined' ? window.location.href : `miribom://place/${f.place.id}`);
+            setToast('링크를 복사했어요');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="링크 공유"
+          style={styles.share}
+        >
+          <Text variant="handLabel">공유</Text>
+        </Pressable>
+      </View>
+      <Text color={color.textMuted}>부산 {f.place.district}</Text>
+
+      <Text variant="name" style={styles.summary}>
+        {!ready
+          ? '예보를 준비하고 있어요'
+          : same && worst?.crowd
+            ? `앞으로 3일 모두 ${crowdName[worst.crowd]} 수준이에요`
+            : worst && worst.crowd
+            ? `${dayName(worstIdx)}(${monthDay(worst.date)})이 가장 ${crowdName[worst.crowd]} 것 같아요`
+            : ''}
+      </Text>
+
+      <View style={styles.card}>
+        {f.days.map((d, i) => (
+          <DayRow key={d.date} day={d} index={i} />
+        ))}
+      </View>
+
+      {same ? (
+        <View style={styles.recommend}>
+          <Text>3일 혼잡이 같아서 추천하는 날은 따로 없어요. 편한 날에 다녀오세요.</Text>
+        </View>
+      ) : null}
+
+      {least >= 0 ? (
+        <View style={styles.recommend}>
+          <Text variant="handLabel" color={color.sky700}>방문 추천</Text>
+          <Text>{dayName(least)}({monthDay(f.days[least].date)})이 상대적으로 한적해요</Text>
+        </View>
+      ) : null}
+
+      {slots.state.status === 'ready' && slots.state.data.available && slots.state.data.days[0] ? (
+        <TimeSlotCard day={slots.state.data.days[0]} />
+      ) : null}
+
+      <Text variant="caption" color={color.textMuted} style={styles.note}>
+        {judgeTime(f.meta.generated_at)} 판정 · {f.disclaimer}
+      </Text>
+      <Toast message={toast} onDone={() => setToast(null)} />
+    </Screen>
+  );
 }
 
 const styles = StyleSheet.create({
-  replay: { paddingTop: 12, paddingHorizontal: 20 },
-  topBar: { height: 52, paddingHorizontal: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  loader: { paddingVertical: 40 },
-  pad: { padding: 20, gap: 8 },
-  toast: {
-    position: 'absolute',
-    top: 8,
-    alignSelf: 'center',
-    zIndex: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    backgroundColor: color.bgInverse,
-  },
-  title: { paddingTop: 8, paddingHorizontal: 20, gap: 8 },
-  block: { paddingTop: 16, paddingHorizontal: 20 },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg },
-  summaryText: { flex: 1, gap: 2 },
-  forecast: { paddingTop: 28, paddingHorizontal: 20 },
-  forecastHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: color.borderStrong,
-  },
-  dayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: color.borderDefault,
-  },
-  dayLabel: { width: 64, gap: 2 },
-  bars: { flex: 1, flexDirection: 'row', gap: 3 },
-  bar: { flex: 1, maxWidth: 60, height: 10, borderRadius: 5 },
-  dayValue: { width: 72 },
-  notices: { paddingTop: 20, paddingHorizontal: 20, gap: 8 },
-  notice: { gap: 4, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: color.borderDefault },
-  bottom: { paddingTop: 20, paddingHorizontal: 20, gap: 12 },
-  recommend: { gap: 6, padding: 18, borderRadius: radius.lg, backgroundColor: color.bgBrandSubtle },
-  tip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 4 },
-  disclaimer: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 14 },
-  flex: { flex: 1 },
+  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
+  title: { flex: 1 },
+  share: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
+  summary: { marginTop: 16 },
+  card: { marginTop: 12, padding: 16, gap: 12, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
+  dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dayName: { width: 64 },
+  cells: { flex: 1, flexDirection: 'row', gap: 4 },
+  cell: { flex: 1, height: 16, borderRadius: 8 },
+  dayLabel: { width: 72, textAlign: 'right' },
+  recommend: { marginTop: 12, padding: 16, gap: 4, backgroundColor: color.sky50, borderRadius: radius.lg },
+  note: { marginTop: 16 },
 });

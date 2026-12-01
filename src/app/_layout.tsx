@@ -1,19 +1,20 @@
-import { useFonts } from 'expo-font';
+import { Gaegu_700Bold } from '@expo-google-fonts/gaegu';
+import { NotoSansKR_400Regular, NotoSansKR_700Bold } from '@expo-google-fonts/noto-sans-kr';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
+import { useFonts } from 'expo-font';
 
-import { fontFiles } from '@/constants/theme';
 import { restoreSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  const [fontsLoaded, fontError] = useFonts({ NotoSansKR_400Regular, NotoSansKR_700Bold, Gaegu_700Bold });
   const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {
-    // 관리자 화면이 로그인 여부를 판단하기 전에 저장된 세션부터 복원
+    // 관리자 화면이 로그인 여부를 보기 전에 저장된 세션부터 복원 (안 하면 새로고침 때 로그인 화면으로 튕기고 보던 주소를 잃음)
     restoreSession().finally(() => setSessionReady(true));
   }, []);
 
