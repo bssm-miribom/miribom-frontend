@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AdminPage, Empty, Panel } from '@/components/admin/AdminPage';
+import { PlaceEditModal } from '@/components/admin/PlaceEditModal';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { ApiError, createPlace, getAdminPlaces } from '@/lib/api';
+import { ApiError, createPlace, getAdminPlaces, type PlaceWithAliases } from '@/lib/api';
 import { color, font, radius } from '@/theme/tokens';
 
 // 장소 관리 (부산시만): 장소 목록, 새 장소 추가. 평소 방문객·병목이 없으면 급증 시 판정 보류로 나온다
@@ -12,6 +13,7 @@ export default function Places() {
   const list = useAsync(() => getAdminPlaces(), 'admin-places');
   const [f, setF] = useState({ id: '', name: '', district: '', lat: '', lon: '', keywords: '' });
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<PlaceWithAliases | null>(null);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
@@ -66,16 +68,22 @@ export default function Places() {
               <View key={p.id} style={styles.row}>
                 <Text variant="name" style={styles.flex}>{p.name}</Text>
                 <Text variant="caption" color={color.textMuted}>{p.district}{p.aliases.length ? ` · ${p.aliases.join(', ')}` : ''}</Text>
+                <Pressable onPress={() => setEditing(p)} accessibilityRole="button" accessibilityLabel={`${p.name} 수정`} style={styles.editBtn}>
+                  <Text variant="caption" color={color.sky700} style={styles.bold}>수정</Text>
+                </Pressable>
               </View>
             ))
           : null}
       </Panel>
+      {editing ? <PlaceEditModal place={editing} onClose={(saved) => { setEditing(null); if (saved) list.reload(); }} /> : null}
     </AdminPage>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  bold: { fontWeight: '700' },
+  editBtn: { minHeight: 36, minWidth: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexGrow: 1, flexBasis: 220, gap: 4 },
   input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
