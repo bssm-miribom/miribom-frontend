@@ -1,12 +1,18 @@
+import { Image } from 'expo-image';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { Logo } from '@/components/Logo';
 import { Text } from '@/components/Text';
 import { ApiError, login } from '@/lib/api';
 import { getLastLogoutReason, useSession } from '@/lib/session';
 import { admin, color, font, radius } from '@/theme/tokens';
+
+// 왼쪽 패널 사진 위에 깔리는 남색 그라데이션 (Figma photo overlay): 글자가 잘 읽히게 위쪽을 짙게, 아래쪽을 옅게
+const PHOTO_OVERLAY =
+  'linear-gradient(to bottom, rgba(27,47,74,0.82) 0%, rgba(27,47,74,0.8) 42%, rgba(27,47,74,0.7) 68%, rgba(27,47,74,0.38) 86%, rgba(27,47,74,0.55) 100%)';
+const overlayStyle = (Platform.OS === 'web' ? { backgroundImage: PHOTO_OVERLAY } : { experimental_backgroundImage: PHOTO_OVERLAY }) as object;
 
 function errorMessage(e: unknown) {
   if (e instanceof ApiError) {
@@ -53,6 +59,12 @@ export default function Login() {
 
   const brand = (
     <View style={[styles.panel, narrow ? styles.panelNarrow : styles.panelWide]}>
+      {narrow ? null : (
+        <>
+          <Image source={require('@/../assets/admin/login-photo.png')} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="" />
+          <View style={[StyleSheet.absoluteFill, overlayStyle]} pointerEvents="none" />
+        </>
+      )}
       <Logo onDark />
       {narrow ? null : (
         <View style={styles.copy}>
@@ -155,7 +167,7 @@ export default function Login() {
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', backgroundColor: color.white },
   rootNarrow: { flexDirection: 'column' },
-  panel: { backgroundColor: color.navy900, padding: 48 },
+  panel: { backgroundColor: color.navy900, padding: 48, overflow: 'hidden' },
   panelWide: { width: admin.loginPanelWidth, maxWidth: '45%', justifyContent: 'space-between' },
   panelNarrow: { paddingVertical: 8, paddingHorizontal: 24 },
   copy: { gap: 16 },
