@@ -4,9 +4,10 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 
 import { AliasModal } from '@/components/admin/AliasModal';
 import { StageBadge } from '@/components/admin/StageBadge';
+import { CrowdMap } from '@/components/CrowdMap';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { getDashboard, runScenario, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
+import { getDashboard, getHealth, runScenario, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
 import { DEMO_CASE } from '@/lib/replayDay';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
@@ -17,13 +18,6 @@ const VISIBLE_ROWS = 7;
 // 병목 기준: 1㎡당 5명 (design.md 차트 색 · 병목 기준선)
 const LIMIT_PER_M2 = 5;
 const BAR_MAX = 6;
-
-/** "2026-09-20" → 다음 날 "09.21" (다음 판정일 표기용) */
-function nextDay(date: string) {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return `${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
-}
 
 function summarySentence(s: Dashboard['summary']) {
   const parts: string[] = [];
@@ -101,33 +95,6 @@ function Row({ place, view }: { place: DashboardPlace; view: Record<string, stri
   );
 }
 
-// 지도 라이브러리가 정해지기 전까지 좌표를 그대로 늘어놓는 간이 지도. 지형·타일은 없다
-function MiniMap({ places, view }: { places: DashboardPlace[]; view: Record<string, string> }) {
-  const lats = places.map((p) => p.lat);
-  const lons = places.map((p) => p.lon);
-  const [minLat, maxLat, minLon, maxLon] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
-  // 이름표가 가로로 길어서 오른쪽은 넉넉히 비운다
-  const pos = (v: number, lo: number, hi: number, span: number) => (hi === lo ? 30 : 4 + ((v - lo) / (hi - lo)) * span);
-  return (
-    <View style={styles.map} accessibilityLabel="급상승 장소 위치">
-      {places.map((p) => {
-        const c = stageColor[p.stage];
-        return (
-          <Pressable
-            key={p.id}
-            onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: p.id, ...view } })}
-            style={[styles.pin, { left: `${pos(p.lon, minLon, maxLon, 44)}%`, top: `${88 - pos(p.lat, minLat, maxLat, 76)}%` }, p.stage === 'stage3' && styles.pinStrong]}
-          >
-            <View style={[styles.pinDot, { backgroundColor: c.fill }]} />
-            <Text variant="caption" style={styles.bold}>{p.name}</Text>
-            <Text variant="caption" color={c.text} style={styles.bold}>{stageName[p.stage]}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 // A2 경보 대시보드: 요약 문장, 단계별 개수, 우선 대응 목록, 급상승 장소 지도
 export default function AlertDashboard() {
   const { width } = useWindowDimensions();
@@ -137,6 +104,10 @@ export default function AlertDashboard() {
   const query: JudgeQuery = { judge_day: params.judge_day, replay: params.replay === '1' ? true : undefined, scenario: params.scenario };
   const special = !!(query.replay || query.scenario);
   const [scenarioBusy, setScenarioBusy] = useState(false);
+  // 다음 판정 시각은 서버가 알려 주는 값 (재현·시나리오 보기에서는 의미가 없어 숨김)
+  const health = useAsync(() => getHealth(), 'health');
+  const nextIso = health.state.status === 'ready' ? health.state.data.next_daily_run : undefined;
+  const nextRun = !special && typeof nextIso === 'string' ? judgeTime(nextIso) : '';
   const dash = useAsync(() => getDashboard(query), `dashboard|${params.judge_day ?? ''}|${params.replay ?? ''}|${params.scenario ?? ''}`);
   const [all, setAll] = useState(false);
   const session = useSession();
@@ -185,7 +156,7 @@ export default function AlertDashboard() {
         {places.length === 0 ? (
           <View style={styles.stateBox}>
             <Text variant="name">오늘 급상승 장소가 없습니다.</Text>
-            <Text color={color.textMuted}>다음 판정은 {nextDay(meta.judge_day)} 07:00에 나옵니다.</Text>
+            <Text color={color.textMuted}>{nextRun ? `다음 판정은 ${nextRun}에 나옵니다.` : '다음 판정을 기다리는 중입니다.'}</Text>
           </View>
         ) : (
           <View style={[styles.panels, wide && styles.panelsWide]}>
@@ -210,8 +181,13 @@ export default function AlertDashboard() {
             </View>
             <View style={[styles.card, wide && styles.mapCard]}>
               <Text variant="name" style={styles.mapTitle}>급상승 장소 위치</Text>
-              <MiniMap places={places} view={viewParams} />
-              <Text variant="caption" color={color.textMuted} style={styles.mapNote}>지도 타일은 준비 중이라 좌표 위치만 표시합니다.</Text>
+              <View style={styles.map}>
+                <CrowdMap
+                  points={places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } }))}
+                  selectedId={null}
+                  onSelect={(id) => router.push({ pathname: '/admin/place/[id]', params: { id, ...viewParams } })}
+                />
+              </View>
             </View>
           </View>
         )}
@@ -227,7 +203,7 @@ export default function AlertDashboard() {
         {meta ? (
           <View style={styles.chip}>
             <Text variant="caption" color={color.textMuted}>
-              {judgeTime(meta.generated_at)} 판정, 다음 판정 {nextDay(meta.judge_day)} 07:00
+              {judgeTime(meta.generated_at)} 판정{nextRun ? `, 다음 판정 ${nextRun}` : ''}
             </Text>
           </View>
         ) : null}

@@ -1,6 +1,15 @@
 import type { Crowd } from '@/lib/api';
 
-export type MapPoint = { id: string; name: string; lat: number; lon: number; crowd: Crowd };
+export type MapPoint = {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  crowd: Crowd;
+  /** 혼잡도 대신 다른 색·이름을 쓸 때 (관리자 지도의 경보 단계) */
+  tone?: { bg: string; text: string; bar: string };
+  tag?: string;
+};
 
 export type CrowdMapProps = {
   points: MapPoint[];

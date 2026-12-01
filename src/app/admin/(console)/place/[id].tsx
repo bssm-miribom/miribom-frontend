@@ -117,7 +117,7 @@ function Detail({ d, canEdit, onEditBottleneck }: { d: PlaceDetail; canEdit: boo
               <Text variant="name" style={styles.tcell}>{dayLabel(i, f.date)}</Text>
               <View style={styles.tcell}>
                 {/* 날짜별 단계는 API가 주지 않는다. 판정 단계는 내일 기준이라 첫 줄에만 보인다 */}
-                {i === 0 ? <StageBadge stage={d.stage} /> : <Text color={color.textMuted}>–</Text>}
+                {f.stage ? <StageBadge stage={f.stage} /> : i === 0 ? <StageBadge stage={d.stage} /> : <Text color={color.textMuted}>–</Text>}
               </View>
               <Text variant="metric" color={hit ? stageColor.stage3.text : color.navy900} style={[styles.tcell, hit && styles.bold]}>
                 {f.density_mid === null ? '–' : `${f.density_mid.toFixed(1)} 명/㎡`}

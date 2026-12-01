@@ -214,6 +214,9 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
   dim: { flex: 1, backgroundColor: 'rgba(27,47,74,0.4)' },
   sheet: {
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
     backgroundColor: paper.bg,
     padding: 24,
     paddingBottom: 40,

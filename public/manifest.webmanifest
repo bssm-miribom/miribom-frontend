@@ -1,0 +1,16 @@
+{
+  "name": "미리봄",
+  "short_name": "미리봄",
+  "description": "내일 가려는 부산 명소, 붐빌까요?",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F8F5",
+  "theme_color": "#F8F8F5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
