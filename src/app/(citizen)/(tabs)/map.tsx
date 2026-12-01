@@ -60,7 +60,7 @@ export default function MapTab() {
   return (
     <View style={styles.root}>
       <TopBar />
-      <View style={{ paddingTop: 12, paddingHorizontal: pad, backgroundColor: paper.bg }}>
+      <View style={{ paddingTop: 8, paddingHorizontal: pad, backgroundColor: paper.bg }}>
         <ViewBanner />
         <View style={styles.seg} accessibilityRole="tablist">
           {DAYS.map((i) => {
@@ -138,7 +138,7 @@ export default function MapTab() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: paper.bg },
-  seg: { flexDirection: 'row', gap: 4, padding: 3, marginBottom: 12, borderRadius: 10, backgroundColor: color.gray100 },
+  seg: { flexDirection: 'row', gap: 4, padding: 3, marginBottom: 8, borderRadius: 10, backgroundColor: color.gray100 },
   segItem: { flex: 1, minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 7, borderWidth: 1, borderColor: 'transparent' },
   segOn: { backgroundColor: color.white, borderColor: color.gray200 },
   segHover: { backgroundColor: color.gray50 },
