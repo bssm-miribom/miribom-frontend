@@ -26,6 +26,16 @@
       body {
         overflow: hidden;
       }
+      /* 브라우저 자동완성이 입력칸 안쪽만 하늘색으로 칠하는 것을 막는다 (비밀번호 칸에 흰 여백이 남던 문제) */
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+        box-shadow: 0 0 0 1000px #ffffff inset;
+        -webkit-text-fill-color: #1b2f4a;
+        caret-color: #1b2f4a;
+        transition: background-color 9999s ease-out 0s;
+      }
       /* These styles make the root element full-height */
       #root {
         display: flex;

@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { color } from '@/theme/tokens';
 
-export type AdminIconName = 'dashboard' | 'replay' | 'alias' | 'notice' | 'place' | 'bell' | 'status' | 'logout';
+export type AdminIconName = 'dashboard' | 'replay' | 'alias' | 'notice' | 'place' | 'bell' | 'status' | 'logout' | 'chevronLeft' | 'chevronRight';
 
 // 관리자 메뉴 아이콘 (24px 선 아이콘, 사이드바 접힘 상태에서도 쓴다)
 export function AdminIcon({ name, size = 18, tint = color.navy900 }: { name: AdminIconName; size?: number; tint?: string }) {
@@ -51,6 +51,8 @@ export function AdminIcon({ name, size = 18, tint = color.navy900 }: { name: Adm
       {name === 'status' ? (
         <Path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" {...p} />
       ) : null}
+      {name === 'chevronRight' ? <Path d="m9 18 6-6-6-6" {...p} /> : null}
+      {name === 'chevronLeft' ? <Path d="m15 18-6-6 6-6" {...p} /> : null}
       {name === 'logout' ? (
         <>
           <Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" {...p} />

@@ -49,11 +49,11 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
 }
 
 // 웹 지도: MapLibre GL. 마커는 색 점 + 이름 알약이고, 숫자·순위·크기로 강조하지 않는다.
-export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0 }: CrowdMapProps) {
+export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0, fitPadding = { top: 60, left: 40, right: 140, bottom: 40 } }: CrowdMapProps) {
   const host = useRef<HTMLElement | null>(null);
   const map = useRef<GLMap | null>(null);
   const markers = useRef<Marker[]>([]);
-  const fitted = useRef(false);
+  const fittedKey = useRef('');
   const onSelectRef = useRef(onSelect);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0 }: Crow
       markers.current = [];
       m.remove();
       map.current = null;
-      fitted.current = false;
+      fittedKey.current = '';
     };
   }, []);
 
@@ -87,13 +87,15 @@ export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0 }: Crow
       });
       return new Marker({ element: el, anchor: 'left' }).setLngLat([p.lon, p.lat]).addTo(m);
     });
-    if (!fitted.current && points.length) {
+    // 처음과, 보이는 장소 목록이 바뀔 때(관리자 지도가 나머지 장소를 뒤늦게 불러올 때)만 화면을 맞춘다
+    const key = points.map((p) => p.id).join('|');
+    if (points.length && fittedKey.current !== key) {
       const b = new LngLatBounds();
       points.forEach((p) => b.extend([p.lon, p.lat]));
-      m.fitBounds(b, { padding: { top: 60, left: 40, right: 140, bottom: 40 }, maxZoom: 13, duration: 0 });
-      fitted.current = true;
+      m.fitBounds(b, { padding: fitPadding, maxZoom: 13, duration: 0 });
+      fittedKey.current = key;
     }
-  }, [points, selectedId]);
+  }, [points, selectedId, fitPadding]);
 
   useEffect(() => {
     map.current?.easeTo({ padding: { bottom: bottomInset, top: 0, left: 0, right: 0 }, duration: 200 });
