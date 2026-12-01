@@ -36,7 +36,7 @@ function ResizeHandle({ rail, onChange }: { rail: boolean; onChange: (rail: bool
       {...pan.panHandlers}
       accessibilityRole="button"
       accessibilityLabel={rail ? '사이드바 펼치기' : '사이드바 접기'}
-      style={[styles.handle, { left: (rail ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH) - 10 }, Platform.OS === 'web' ? ({ cursor: 'col-resize' } as object) : null]}
+      style={[styles.handle, { left: (rail ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH) - 10 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}
     >
       <View style={styles.handleLine} />
       <View style={styles.grip}>
