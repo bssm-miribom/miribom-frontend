@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { ApiError, createAlias, getAdminPlaces } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 function errorText(e: unknown) {
   if (e instanceof ApiError) {
@@ -92,17 +92,17 @@ export function AliasModal({ onClose }: { onClose: (created: boolean) => void })
 const styles = StyleSheet.create({
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  box: { width: '100%', maxWidth: 520, padding: 24, gap: 8, borderRadius: radius.lg, backgroundColor: color.white },
+  box: { width: '100%', maxWidth: 520, padding: 24, gap: 8, borderRadius: adminRadius.lg, backgroundColor: color.white },
   bold: { fontWeight: '700' },
   gap: { marginTop: 8 },
-  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   inputError: { borderColor: '#E0533D' },
-  list: { maxHeight: 200, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
+  list: { maxHeight: 200, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200 },
   option: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: color.gray100 },
   optionOn: { backgroundColor: color.sky50 },
-  info: { marginTop: 8, padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  info: { marginTop: 8, padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md },
+  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
   primary: { backgroundColor: color.sky300 },
   secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
 });

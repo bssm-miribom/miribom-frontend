@@ -15,7 +15,7 @@ import { toggleFavorite, useFavorites } from '@/lib/favorites';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
 import { stageColor } from '@/theme/status';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 const man = (n: number) => (n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n.toLocaleString('ko-KR'));
 const dayLabel = (i: number, date: string) => `${['내일', '모레', '글피'][i] ?? ''} ${date.slice(5).replace('-', '.')}`;
@@ -300,18 +300,18 @@ const styles = StyleSheet.create({
   back: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   titleGroup: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  alias: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, borderWidth: 1, borderColor: color.sky300 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: color.gray100, overflow: 'hidden' },
+  alias: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, borderWidth: 1, borderColor: color.sky300 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: adminRadius.sm, backgroundColor: color.gray100, overflow: 'hidden' },
   reason: { fontSize: 15, lineHeight: 24 },
-  banner: { padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  banner: { padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  metric: { flexGrow: 1, flexBasis: 200, padding: 16, gap: 4, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  metric: { flexGrow: 1, flexBasis: 200, padding: 16, gap: 4, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   cols: { gap: 16 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
   col: { gap: 16 },
   leftCol: { flex: 1, minWidth: 0 },
   rightCol: { width: 400 },
-  panel: { borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
+  panel: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
   section: { padding: 20, gap: 10, borderTopWidth: 1, borderTopColor: color.gray200 },
   sectionFirst: { borderTopWidth: 0 },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
@@ -323,20 +323,20 @@ const styles = StyleSheet.create({
   gaugeTick: { position: 'absolute', top: -4, width: 2, height: 18, backgroundColor: color.navy900 },
   gaugeScale: { flexDirection: 'row', justifyContent: 'space-between' },
   gaugeLimit: { position: 'absolute', transform: [{ translateX: -22 }] },
-  card: { padding: 20, gap: 12, borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  card: { padding: 20, gap: 12, borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kv: { flexDirection: 'row', justifyContent: 'space-between' },
   bold: { fontWeight: '700' },
   trow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tbody: { minHeight: 44, borderTopWidth: 1, borderTopColor: color.gray200 },
   tcell: { flex: 1 },
-  stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200 },
-  fav: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
-  edit: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
+  stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200 },
+  fav: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
+  edit: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   flex1: { flex: 1 },
   checkRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 20, height: 20, borderRadius: 3, borderWidth: 1, borderColor: color.gray400, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: color.navy900, borderColor: color.navy900 },
-  ask: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
-  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
+  ask: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
+  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
 });

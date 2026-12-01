@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { ApiError, getAdminPlaces, getContacts, getNotifications, setContact, type ContactChannel } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 const STATUS: Record<string, string> = { sent: '발송됨', dry_run: '기록만 함', no_contact: '받는 곳 없음', failed: '실패' };
 const CHANNELS: { key: ContactChannel; label: string; ph: string }[] = [
@@ -112,13 +112,13 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   contactRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200 },
   form: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 14, color: color.navy900 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 14, color: color.navy900 },
   orgInput: { width: 200 },
   toInput: { flexGrow: 1, flexBasis: 200 },
-  seg: { flexDirection: 'row', borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, overflow: 'hidden' },
+  seg: { flexDirection: 'row', borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, overflow: 'hidden' },
   segItem: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   segOn: { backgroundColor: color.sky50 },
-  save: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
+  save: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   status: { width: 90, textAlign: 'right' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200, paddingTop: 8 },
 });

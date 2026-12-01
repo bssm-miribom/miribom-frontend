@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { useSession } from '@/lib/session';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 // 관리자 메뉴 화면 공통 틀: 제목, 설명, 본문. onlyCity면 부산시 계정만 본다 (실제 권한은 서버가 정함)
 export function AdminPage({ title, lead, onlyCity, children }: { title: string; lead?: string; onlyCity?: boolean; children: ReactNode }) {
@@ -38,6 +38,6 @@ export function Empty({ children }: { children: string }) {
 
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
-  panel: { padding: 20, gap: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  panel: { padding: 20, gap: 12, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

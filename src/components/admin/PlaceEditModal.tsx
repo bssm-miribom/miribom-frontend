@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { ApiError, patchPlace, type PlacePatchRequest, type PlaceWithAliases } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 function errorText(e: unknown) {
   if (e instanceof ApiError) {
@@ -92,14 +92,14 @@ export function PlaceEditModal({ place, onClose }: { place: PlaceWithAliases; on
 const styles = StyleSheet.create({
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  box: { width: '100%', maxWidth: 520, padding: 24, gap: 10, borderRadius: radius.lg, backgroundColor: color.white },
+  box: { width: '100%', maxWidth: 520, padding: 24, gap: 10, borderRadius: adminRadius.lg, backgroundColor: color.white },
   bold: { fontWeight: '700' },
   field: { gap: 4 },
   pair: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
-  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 },
-  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md },
+  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
   primary: { backgroundColor: color.sky300 },
   secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
 });

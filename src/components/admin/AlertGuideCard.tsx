@@ -5,7 +5,7 @@ import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getAlertCriteria, type AlertGuide, type Stage } from '@/lib/api';
 import { stageColor } from '@/theme/status';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 function GuideRow({ g, on, detail }: { g: AlertGuide; on: boolean; detail: boolean }) {
   const c = stageColor[g.stage];
@@ -52,9 +52,9 @@ export function AlertGuideCard({ current }: { current?: Stage }) {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 20, gap: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
+  card: { padding: 20, gap: 10, borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  row: { padding: 12, gap: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
+  row: { padding: 12, gap: 6, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200 },
   dot: { width: 10, height: 10, borderRadius: 2 },
   items: { gap: 2, paddingLeft: 18 },
   flex1: { flex: 1 },

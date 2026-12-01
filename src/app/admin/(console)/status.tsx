@@ -5,7 +5,7 @@ import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { getRuns } from '@/lib/api';
 import { judgeTime } from '@/lib/format/date';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 const TRIGGER: Record<string, string> = { schedule: '자동(06시)', manual: '수동 실행', replay: '과거 사례 재현' };
 const STATUS: Record<string, [string, string, string]> = {
@@ -47,6 +47,6 @@ export default function Status() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, overflow: 'hidden' },
+  chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: adminRadius.sm, overflow: 'hidden' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200, paddingTop: 8 },
 });

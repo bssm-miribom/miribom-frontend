@@ -7,7 +7,7 @@ import { Logo } from '@/components/Logo';
 import { Text } from '@/components/Text';
 import { ApiError, login } from '@/lib/api';
 import { getLastLogoutReason, useSession } from '@/lib/session';
-import { admin, color, font, radius } from '@/theme/tokens';
+import { admin, color, font, adminRadius } from '@/theme/tokens';
 
 // 왼쪽 패널 사진 위에 깔리는 남색 그라데이션 (Figma photo overlay): 글자가 잘 읽히게 위쪽을 짙게, 아래쪽을 옅게
 const PHOTO_OVERLAY =
@@ -175,12 +175,12 @@ const styles = StyleSheet.create({
   formSide: { flex: 1, backgroundColor: color.sky50 },
   formScroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   form: { width: '100%', maxWidth: admin.formWidth, gap: 4 },
-  notice: { marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: color.sky50, borderWidth: 1, borderColor: color.sky300 },
+  notice: { marginTop: 12, padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50, borderWidth: 1, borderColor: color.sky300 },
   label: { marginTop: 16 },
   input: {
     minHeight: 48,
     paddingHorizontal: 14,
-    borderRadius: radius.md,
+    borderRadius: adminRadius.md,
     borderWidth: 1,
     borderColor: color.gray200,
     backgroundColor: color.white,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: adminRadius.md,
     backgroundColor: color.sky300,
   },
   pressed: { opacity: 0.8 },

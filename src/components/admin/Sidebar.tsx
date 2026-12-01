@@ -8,7 +8,7 @@ import { Text } from '@/components/Text';
 import { logout } from '@/lib/api';
 import { useFavorites } from '@/lib/favorites';
 import type { Account } from '@/lib/api';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 type Href = '/admin' | '/admin/replay' | '/admin/aliases' | '/admin/notices' | '/admin/places' | '/admin/notifications' | '/admin/status';
 type Item = { label: string; href: Href; icon: AdminIconName; badge?: string; cityOnly?: boolean };
@@ -132,13 +132,13 @@ const styles = StyleSheet.create({
   menuCompact: { flexDirection: 'row', flexWrap: 'wrap' },
   menuRail: { alignItems: 'center', paddingTop: 16 },
   menuTitle: { paddingHorizontal: 8, paddingVertical: 4 },
-  item: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderRadius: radius.md },
+  item: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderRadius: adminRadius.md },
   itemRail: { width: 48, justifyContent: 'center', paddingHorizontal: 0 },
   itemMain: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   itemActive: { backgroundColor: color.sky50 },
   bold: { fontWeight: '700' },
   spacer: { flex: 1 },
-  account: { margin: 12, padding: 12, gap: 8, borderRadius: radius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  account: { margin: 12, padding: 12, gap: 8, borderRadius: adminRadius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
   accountCompact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: 12, marginTop: 0 },
   accountRail: { alignItems: 'center', gap: 12, paddingBottom: 20 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: color.navy900 },

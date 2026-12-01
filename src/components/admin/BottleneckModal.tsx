@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { putBottleneck, type PlaceDetail } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 // 병목 구간 수정 창 (부산시만). 다각형 대신 면적을 직접 입력한다. 다음 판정부터 반영된다
 export function BottleneckModal({ detail, onClose }: { detail: PlaceDetail; onClose: (saved: boolean) => void }) {
@@ -55,12 +55,12 @@ export function BottleneckModal({ detail, onClose }: { detail: PlaceDetail; onCl
 const styles = StyleSheet.create({
   dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  box: { width: '100%', maxWidth: 480, padding: 24, gap: 6, borderRadius: radius.lg, backgroundColor: color.white },
+  box: { width: '100%', maxWidth: 480, padding: 24, gap: 6, borderRadius: adminRadius.lg, backgroundColor: color.white },
   gap: { marginTop: 8 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
-  info: { marginTop: 8, padding: 12, borderRadius: radius.md, backgroundColor: color.sky50 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  info: { marginTop: 8, padding: 12, borderRadius: adminRadius.md, backgroundColor: color.sky50 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md },
+  btn: { minHeight: 44, minWidth: 96, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md },
   primary: { backgroundColor: color.sky300 },
   secondary: { borderWidth: 1, borderColor: color.navy900, backgroundColor: color.white },
 });

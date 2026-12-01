@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import type { Stage } from '@/lib/api';
 import { stageColor, stageName } from '@/theme/status';
-import { radius } from '@/theme/tokens';
+import { adminRadius } from '@/theme/tokens';
 
 const NUMBER: Partial<Record<Stage, string>> = { stage1: '1단계 ', stage2: '2단계 ', stage3: '3단계 ' };
 
@@ -22,7 +22,7 @@ export function StageBadge({ stage }: { stage: Stage }) {
 }
 
 const styles = StyleSheet.create({
-  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
+  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: adminRadius.sm },
   dot: { width: 8, height: 8, borderRadius: 2 },
   text: { fontWeight: '700' },
 });

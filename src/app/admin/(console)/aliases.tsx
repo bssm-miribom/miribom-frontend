@@ -6,7 +6,7 @@ import { AliasModal } from '@/components/admin/AliasModal';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { deleteAlias, getAdminPlaces, getAliases } from '@/lib/api';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 // 별칭 관리 (부산시만): 등록된 별칭 목록, 등록, 삭제
 export default function Aliases() {
@@ -61,6 +61,6 @@ export default function Aliases() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
-  btn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
+  btn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200, paddingTop: 8 },
 });

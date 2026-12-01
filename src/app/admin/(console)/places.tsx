@@ -6,7 +6,7 @@ import { PlaceEditModal } from '@/components/admin/PlaceEditModal';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
 import { ApiError, createPlace, getAdminPlaces, type PlaceWithAliases } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font, adminRadius } from '@/theme/tokens';
 
 // 장소 관리 (부산시만): 장소 목록, 새 장소 추가. 평소 방문객·병목이 없으면 급증 시 판정 보류로 나온다
 export default function Places() {
@@ -83,10 +83,10 @@ export default function Places() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
-  editBtn: { minHeight: 36, minWidth: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200 },
+  editBtn: { minHeight: 36, minWidth: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexGrow: 1, flexBasis: 220, gap: 4 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: color.sky300 },
+  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.gray200, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
+  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: color.gray200 },
 });

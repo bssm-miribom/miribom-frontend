@@ -3,19 +3,22 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AlertGuideCard } from '@/components/admin/AlertGuideCard';
+import { AdminIcon } from '@/components/admin/AdminIcon';
 import { AliasModal } from '@/components/admin/AliasModal';
 import { StageBadge } from '@/components/admin/StageBadge';
 import { CrowdMap } from '@/components/CrowdMap';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { getDashboard, getHealth, runScenario, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
+import { getDashboard, getHealth, runScenario, searchPlaces, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
 import { DEMO_CASE } from '@/lib/replayDay';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
 import { stageColor, stageName } from '@/theme/status';
-import { color, radius } from '@/theme/tokens';
+import { color, adminRadius } from '@/theme/tokens';
 
 const VISIBLE_ROWS = 7;
+// 지도 첫 화면 여백: 장소 이름표가 길어서 오른쪽을 넉넉히 둔다
+const FIT_PADDING = { top: 80, left: 60, right: 260, bottom: 60 };
 // 병목 기준: 1㎡당 5명 (design.md 차트 색 · 병목 기준선)
 const LIMIT_PER_M2 = 5;
 const BAR_MAX = 6;
@@ -95,6 +98,8 @@ export default function AlertDashboard() {
   const dash = useAsync(() => getDashboard(query), `dashboard|${params.judge_day ?? ''}|${params.replay ?? ''}|${params.scenario ?? ''}`);
   const [all, setAll] = useState(false);
   const [listOpen, setListOpen] = useState(true);
+  // 대시보드 응답은 급상승 장소만 주므로, 부산시 계정은 나머지 장소를 회색 핀(평상)으로 같이 보여 준다
+  const allPlaces = useAsync(() => searchPlaces(''), 'map-all-places');
   const session = useSession();
   const [aliasOpen, setAliasOpen] = useState(false);
 
@@ -150,8 +155,16 @@ export default function AlertDashboard() {
           <View style={[styles.panels, wide && styles.panelsWide]}>
             <View style={[styles.mapCard, wide ? styles.mapCardWide : styles.mapCardNarrow]}>
               <CrowdMap
-                points={places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } }))}
+                points={[
+                  ...places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } })),
+                  ...(session?.account.org_type === 'city' && allPlaces.state.status === 'ready'
+                    ? allPlaces.state.data
+                        .filter((a) => !places.some((p) => p.id === a.id) && a.lat != null && a.lon != null)
+                        .map((a) => ({ id: a.id, name: a.name, lat: a.lat as number, lon: a.lon as number, crowd: null, tag: stageName.normal, tone: { bg: stageColor.normal.bg, text: stageColor.normal.text, bar: stageColor.normal.fill } }))
+                    : []),
+                ]}
                 selectedId={null}
+                fitPadding={FIT_PADDING}
                 onSelect={(id) => router.push({ pathname: '/admin/place/[id]', params: { id, ...viewParams } })}
               />
               <View style={styles.mapInfo} pointerEvents="none">
@@ -160,10 +173,10 @@ export default function AlertDashboard() {
               </View>
               <View style={styles.legend} pointerEvents="none">
                 <Text variant="caption" style={styles.bold}>위험 단계</Text>
-                {(['stage1', 'stage2', 'stage3'] as Stage[]).map((st) => (
+                {(['stage1', 'stage2', 'stage3', 'normal'] as Stage[]).map((st) => (
                   <View key={st} style={styles.legendRow}>
                     <View style={[styles.legendDot, { backgroundColor: stageColor[st].fill }]} />
-                    <Text variant="caption">{st === 'stage1' ? '1단계' : st === 'stage2' ? '2단계' : '3단계'} {stageName[st]}</Text>
+                    <Text variant="caption">{st === 'stage1' ? '1단계 ' : st === 'stage2' ? '2단계 ' : st === 'stage3' ? '3단계 ' : ''}{stageName[st]}</Text>
                   </View>
                 ))}
               </View>
@@ -171,7 +184,7 @@ export default function AlertDashboard() {
                 <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" accessibilityLabel="급상승 장소 펼치기" style={styles.listChip}>
                   <Text variant="bodySmall" color={color.white} style={styles.bold}>급상승 장소</Text>
                   <Text variant="caption" color={stageColor.stage3.text} style={styles.chipCount}>{places.length}곳</Text>
-                  <Text variant="name" color={color.white}>‹</Text>
+                  <AdminIcon name="chevronLeft" size={16} tint={color.white} />
                 </Pressable>
               ) : null}
             </View>
@@ -187,7 +200,7 @@ export default function AlertDashboard() {
                     ) : null}
                     {wide ? (
                       <Pressable onPress={() => setListOpen(false)} accessibilityRole="button" accessibilityLabel="급상승 장소 접기" style={styles.collapseBtn}>
-                        <Text variant="name" color={color.gray500}>›</Text>
+                        <AdminIcon name="chevronRight" size={16} tint={color.gray500} />
                       </Pressable>
                     ) : null}
                   </View>
@@ -268,27 +281,27 @@ export default function AlertDashboard() {
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16 },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: color.navy900 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: color.gray100 },
+  aliasBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: adminRadius.md, borderWidth: 1, borderColor: color.navy900 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: adminRadius.sm, backgroundColor: color.gray100 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summary: { fontSize: 15, lineHeight: 24 },
   counts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   countItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   panels: { gap: 16 },
   panelsWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  card: { borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
+  card: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.white, overflow: 'hidden' },
   listCard: { width: 572 },
-  mapCard: { borderRadius: 20, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.sky50, overflow: 'hidden' },
+  mapCard: { borderRadius: 10, borderWidth: 1, borderColor: color.gray200, backgroundColor: color.sky50, overflow: 'hidden' },
   mapCardWide: { flex: 1, minWidth: 0, height: 680 },
   mapCardNarrow: { height: 420 },
-  mapInfo: { position: 'absolute', top: 16, left: 16, gap: 2, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
-  legend: { position: 'absolute', left: 16, bottom: 28, gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  mapInfo: { position: 'absolute', top: 16, left: 16, gap: 2, paddingHorizontal: 14, paddingVertical: 10, borderRadius: adminRadius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  legend: { position: 'absolute', left: 16, bottom: 28, gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: adminRadius.lg, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
-  listChip: { position: 'absolute', top: 16, right: 64, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: color.navy900 },
-  chipCount: { paddingHorizontal: 6, borderRadius: radius.sm, backgroundColor: stageColor.stage3.bg, overflow: 'hidden', fontWeight: '700' },
+  listChip: { position: 'absolute', top: 16, right: 64, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: adminRadius.lg, backgroundColor: color.navy900 },
+  chipCount: { paddingHorizontal: 6, borderRadius: adminRadius.sm, backgroundColor: stageColor.stage3.bg, overflow: 'hidden', fontWeight: '700' },
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: color.gray200 },
+  collapseBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 5, borderWidth: 1, borderColor: color.gray200 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
   thead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.navy900 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.gray200 },
@@ -300,22 +313,22 @@ const styles = StyleSheet.create({
   nameLine: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   shrink: { flexShrink: 1 },
   tags: { flexDirection: 'row', gap: 4 },
-  tagNew: { paddingHorizontal: 6, borderRadius: radius.sm, backgroundColor: color.sprout200, overflow: 'hidden' },
-  tagAlias: { paddingHorizontal: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: color.sky300 },
+  tagNew: { paddingHorizontal: 6, borderRadius: adminRadius.sm, backgroundColor: color.sprout200, overflow: 'hidden' },
+  tagAlias: { paddingHorizontal: 6, borderRadius: adminRadius.sm, borderWidth: 1, borderColor: color.sky300 },
   track: { height: 8, borderRadius: 4, backgroundColor: color.gray100, justifyContent: 'center' },
   fill: { height: 8, borderRadius: 4 },
   limit: { position: 'absolute', left: `${(LIMIT_PER_M2 / BAR_MAX) * 100}%`, top: -2, width: 1, height: 12, backgroundColor: color.navy900 },
   right: { textAlign: 'right' },
   center: { textAlign: 'center' },
   bold: { fontWeight: '700' },
-  pin: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.full, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
+  pin: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: adminRadius.full, backgroundColor: color.white, borderWidth: 1, borderColor: color.gray200 },
   pinStrong: { borderColor: color.navy900, borderWidth: 2 },
   pinDot: { width: 8, height: 8, borderRadius: 2 },
-  banner: { padding: 12, borderRadius: radius.md },
+  banner: { padding: 12, borderRadius: adminRadius.md },
   bannerSky: { backgroundColor: color.sky50 },
   bannerYellow: { backgroundColor: '#FCEFD2' },
-  stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: color.gray200 },
-  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: color.sky300 },
+  stateBox: { padding: 32, gap: 8, alignItems: 'center', borderRadius: adminRadius.lg, borderWidth: 1, borderColor: color.gray200 },
+  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: adminRadius.md, backgroundColor: color.sky300 },
   foot: { marginTop: 8 },
 });
 
