@@ -1,7 +1,9 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -17,7 +19,7 @@ import { useView, viewKey } from '@/lib/replayDay';
 import { getCitizenMeta, getNotices, searchPlaces, type PlaceSearchResult } from '@/lib/api';
 import { crowdLevel } from '@/theme/status';
 import { judgeTime } from '@/lib/format/date';
-import { color, paper, radius } from '@/theme/tokens';
+import { color, paper, radius, screenPadding } from '@/theme/tokens';
 
 type Sort = 'name' | 'quiet' | 'near';
 const SORTS: { key: Sort; short: string; label: string }[] = [
@@ -41,6 +43,7 @@ export default function Home() {
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [askLocation, setAskLocation] = useState(false);
   const view = useView();
+  const pad = screenPadding(useWindowDimensions().width);
   const places = useAsync(() => searchPlaces('', coords ?? undefined, view), `${coords ? `places@${coords.lat.toFixed(3)},${coords.lon.toFixed(3)}` : 'places'}|${viewKey(view)}`);
   const notices = useAsync(() => getNotices(), 'notices');
   const meta = useAsync(() => getCitizenMeta(view).catch(() => ({ meta: null })), `meta|${viewKey(view)}`);
@@ -62,7 +65,18 @@ export default function Home() {
 
   return (
     <Screen bar={<TopBar />}>
-      <View style={styles.hero}>
+      <View style={[styles.hero, { marginHorizontal: -pad, paddingHorizontal: pad }]}>
+        {/* 위는 하늘색, 아래로 갈수록 옅어져 흰 바탕에 녹아든다 (피그마 C0 홈과 같은 값) */}
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
+          <Defs>
+            <LinearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#DAF1FF" stopOpacity="1" />
+              <Stop offset="1" stopColor="#DAF1FF" stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroFade)" />
+        </Svg>
+        <Image source={require('@/../assets/images/shark.png')} style={[styles.shark, { right: pad }]} contentFit="contain" accessibilityLabel="" />
         {judged ? (
           <Text variant="caption" color={color.sky700}>
             {judged} 판정 (추정치)
@@ -79,16 +93,16 @@ export default function Home() {
         accessibilityRole="search"
         accessibilityLabel="장소 이름이나 별칭을 검색해요"
         onPress={() => router.navigate('/search')}
-        style={styles.search}
+        style={({ hovered }: { hovered?: boolean }) => [styles.search, hovered && styles.searchHover]}
       >
         <Icon name="search" />
-        <Text color={color.gray400} style={styles.searchText}>
+        <Text variant="bodySmall" color={color.gray500} style={styles.searchText}>
           장소 이름이나 별칭을 검색해요
         </Text>
       </Pressable>
 
       {notice ? (
-        <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={styles.notice}>
+        <Pressable onPress={() => router.push('/notices')} accessibilityRole="link" accessibilityLabel={`공지: ${notice.title}`} style={({ hovered }: { hovered?: boolean }) => [styles.notice, hovered && styles.noticeHover]}>
           <Text variant="captionBold" color={color.sky700}>
             공지
           </Text>
@@ -101,7 +115,7 @@ export default function Home() {
 
       <View style={styles.listHead}>
         <Text variant="handTitle">장소 둘러보기</Text>
-        <Pressable onPress={() => setSortOpen(true)} accessibilityRole="button" style={styles.sort}>
+        <Pressable onPress={() => setSortOpen(true)} accessibilityRole="button" style={({ hovered }: { hovered?: boolean }) => [styles.sort, hovered && styles.sortHover]}>
           <Text variant="caption" color={color.navy900}>{SORTS.find((s) => s.key === sort)?.short}</Text>
           <Icon name="chevronDown" />
         </Pressable>
@@ -129,7 +143,8 @@ export default function Home() {
         </View>
       )}
 
-      <Modal visible={sortOpen} transparent animationType="slide" onRequestClose={() => setSortOpen(false)}>
+      <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
+        <View style={styles.overlay}>
         <Pressable style={styles.dim} onPress={() => setSortOpen(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">정렬</Text>
@@ -150,9 +165,11 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+        </View>
       </Modal>
 
-      <Modal visible={askLocation} transparent animationType="slide" onRequestClose={() => setAskLocation(false)}>
+      <Modal visible={askLocation} transparent animationType="fade" onRequestClose={() => setAskLocation(false)}>
+        <View style={styles.overlay}>
         <Pressable style={styles.dim} onPress={() => setAskLocation(false)} accessibilityLabel="닫기" />
         <View style={styles.sheet}>
           <Text variant="handTitle">내 위치를 알려 주실래요?</Text>
@@ -181,26 +198,29 @@ export default function Home() {
             </Pressable>
           </View>
         </View>
+        </View>
       </Modal>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 16, paddingTop: 28 },
+  hero: { gap: 16, paddingTop: 28, paddingBottom: 24 },
+  shark: { position: 'absolute', bottom: 14, width: 96, height: 96 },
   headline: { flexShrink: 1 },
   search: {
-    marginTop: 16,
+    marginTop: 20,
     height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
     backgroundColor: color.white,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderColor: color.sky300,
+    borderRadius: 9,
+    borderWidth: paper.borderWidth,
+    borderColor: paper.border,
   },
+  searchHover: { borderColor: color.gray400, backgroundColor: color.gray50 },
   searchText: { flex: 1 },
   notice: {
     marginTop: 24,
@@ -209,13 +229,14 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: color.sky50,
-    borderRadius: radius.md,
+    backgroundColor: color.sprout200,
+    borderRadius: 8,
   },
+  noticeHover: { backgroundColor: '#D3EBA6' },
   noticeText: { flex: 1 },
   listHead: { marginTop: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sort: {
-    minHeight: 44,
+    minHeight: 39,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -225,9 +246,12 @@ const styles = StyleSheet.create({
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
+  sortHover: { backgroundColor: color.gray50, borderColor: color.gray400 },
   filters: { gap: 8, paddingVertical: 12 },
   list: { gap: 12 },
-  dim: { flex: 1, backgroundColor: 'rgba(27,47,74,0.4)' },
+  // 어두운 배경이 화면 전체를 덮고, 시트는 그 위 아래쪽에 앉는다 (넓은 창에서 양옆·아래가 안 어두워지던 문제)
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  dim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(27,47,74,0.4)' },
   sheet: {
     width: '100%',
     maxWidth: 480,

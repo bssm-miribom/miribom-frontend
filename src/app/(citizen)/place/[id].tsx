@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/ErrorState';
 import { StateView } from '@/components/StateView';
 import { Toast } from '@/components/Toast';
+import { BackBar } from '@/components/BackBar';
 import { Text } from '@/components/Text';
 import { TimeSlotCard } from '@/components/TimeSlotCard';
 import { ViewBanner } from '@/components/ViewBanner';
@@ -28,10 +29,10 @@ function DayRow({ day, index }: { day: CrowdDay; index: number }) {
       </View>
       <View style={styles.cells}>
         {[1, 2, 3].map((n) => (
-          <View key={n} style={[styles.cell, { backgroundColor: n <= filled ? c.bar : color.gray100 }]} />
+          <View key={n} style={[styles.cell, n < 3 && styles.cellLine, { backgroundColor: n <= filled ? c.bar : color.gray100 }]} />
         ))}
       </View>
-      <Text variant="name" color={c.text} style={styles.dayLabel}>
+      <Text variant="bodySmall" color={c.text} style={styles.dayLabel}>
         {day.crowd ? crowdName[day.crowd] : '준비 중'}
       </Text>
     </View>
@@ -46,11 +47,7 @@ export default function PlaceCrowd() {
   const slots = useAsync(() => getPlaceTimeSlots(id, view), `${id}|${viewKey(view)}`);
   const [toast, setToast] = useState<string | null>(null);
 
-  const back = (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="뒤로" style={styles.back}>
-      <Text variant="handLabel">‹ 뒤로</Text>
-    </Pressable>
-  );
+  const back = <BackBar />;
 
   if (forecast.state.status === 'loading') return <Screen header={back}><StateView title="불러오는 중이에요" /></Screen>;
   if (forecast.state.status === 'error') {
@@ -134,17 +131,18 @@ export default function PlaceCrowd() {
 }
 
 const styles = StyleSheet.create({
-  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
   title: { flex: 1 },
-  share: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
+  share: { minHeight: 39, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, borderWidth: paper.borderWidth, borderColor: paper.border, backgroundColor: color.white },
   summary: { marginTop: 16 },
   card: { marginTop: 12, padding: 16, gap: 12, backgroundColor: color.white, borderRadius: radius.lg, borderWidth: paper.borderWidth, borderColor: paper.border },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dayName: { width: 64 },
-  cells: { flex: 1, flexDirection: 'row', gap: 4 },
-  cell: { flex: 1, height: 16, borderRadius: 8 },
-  dayLabel: { width: 72, textAlign: 'right' },
+  // 칸을 떼어 두지 않고 얇은 흰 선으로만 나눈 게이지
+  cells: { flex: 1, flexDirection: 'row', height: 16, borderRadius: 8, overflow: 'hidden' },
+  cell: { flex: 1 },
+  cellLine: { borderRightWidth: 1.5, borderRightColor: color.white },
+  dayLabel: { width: 52, textAlign: 'right' },
   recommend: { marginTop: 12, padding: 16, gap: 4, backgroundColor: color.sky50, borderRadius: radius.lg },
   note: { marginTop: 16 },
 });

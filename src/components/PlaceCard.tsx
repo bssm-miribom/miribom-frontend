@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import type { PlaceSearchResult } from '@/lib/api';
 import { formatDistance } from '@/lib/format/date';
-import { color, paper, radius } from '@/theme/tokens';
+import { color, paper } from '@/theme/tokens';
 
 // 장소 행: 이름 + (구, 거리, 별칭) + 내일 혼잡 스탬프. 별칭은 한 줄 말줄임
 export function PlaceCard({ place }: { place: PlaceSearchResult }) {
@@ -23,7 +23,7 @@ export function PlaceCard({ place }: { place: PlaceSearchResult }) {
       accessibilityRole="link"
       accessibilityLabel={`${place.name}, 내일 ${place.tomorrow.label}`}
       onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.card, hovered && styles.hover, pressed && styles.pressed]}
     >
       <View style={styles.info}>
         <Text variant="bodyBold" numberOfLines={1}>
@@ -48,10 +48,11 @@ const styles = StyleSheet.create({
     minHeight: 82,
     padding: 16,
     backgroundColor: color.white,
-    borderRadius: radius.lg,
+    borderRadius: 8,
     borderWidth: paper.borderWidth,
     borderColor: paper.border,
   },
+  hover: { backgroundColor: color.gray50, borderColor: color.gray400 },
   pressed: { backgroundColor: color.sky50 },
   info: { flex: 1, minWidth: 0, gap: 4 },
 });

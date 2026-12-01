@@ -12,12 +12,13 @@ import { ViewBanner } from '@/components/ViewBanner';
 import { useAsync } from '@/hooks/useAsync';
 import { useView, viewKey } from '@/lib/replayDay';
 import { searchPlaces } from '@/lib/api';
-import { color, font, radius } from '@/theme/tokens';
+import { color, font } from '@/theme/tokens';
 
 // C1 검색: 이름·별칭 검색. 입력이 멈추면(300ms) 요청한다
 export default function Search() {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(text.trim()), 300);
@@ -30,7 +31,7 @@ export default function Search() {
   return (
     <Screen bar={<TopBar />}>
       <ViewBanner />
-      <View style={styles.field}>
+      <View style={[styles.field, focused && styles.fieldFocus]}>
         <Icon name="search" />
         <TextInput
           value={text}
@@ -39,7 +40,9 @@ export default function Search() {
           placeholderTextColor={color.gray400}
           accessibilityLabel="장소 검색"
           returnKeyType="search"
-          style={styles.input}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={[styles.input, noOutline]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityLabel="입력 지우기" style={styles.clear} hitSlop={8}>
@@ -75,6 +78,9 @@ export default function Search() {
   );
 }
 
+// 브라우저 기본 파란 테두리는 끄고, 입력칸 바깥 테두리 색으로 포커스를 보여 준다
+const noOutline = { outlineStyle: 'none' } as object;
+
 const styles = StyleSheet.create({
   field: {
     marginTop: 20,
@@ -84,10 +90,11 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     backgroundColor: color.white,
-    borderRadius: radius.md,
+    borderRadius: 9,
     borderWidth: 2,
-    borderColor: color.sky300,
+    borderColor: color.gray200,
   },
+  fieldFocus: { borderColor: color.sky500 },
   input: { flex: 1, minHeight: 48, fontFamily: font.regular, fontSize: 15, color: color.navy900 },
   clear: { minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' },
   results: { marginTop: 16, gap: 12 },
