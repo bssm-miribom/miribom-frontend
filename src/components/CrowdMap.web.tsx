@@ -1,21 +1,53 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
-
-import { LngLatBounds, Map as GLMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { crowdColor, crowdName, crowdPending } from '@/theme/status';
 import { color, font } from '@/theme/tokens';
 
 import type { CrowdMapProps } from './CrowdMap.types';
+import { CrowdMapLibre } from './CrowdMapLibre.web';
 
-// OpenFreeMap bright 스타일. 도로·녹지 색이 많아 마커가 묻히지 않게 알약에 흰 테두리를 둔다. 출처 표기는 지도가 자동으로 붙인다.
-// 타일 공급처는 정해지면 이 URL만 바꾼다 (OpenFreeMap은 개발용으로 먼저 사용)
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
-// Metro가 MapLibre의 워커 파일을 번들하지 못해서 public/에 복사해 둔 것을 쓴다.
-// maplibre-gl 버전을 올리면 node_modules/maplibre-gl/dist의 maplibre-gl-worker.mjs, maplibre-gl-shared.mjs를 다시 복사한다.
-setWorkerUrl('/maplibre-gl-worker.mjs');
-const BUSAN: [number, number] = [129.07, 35.15];
+// 웹 지도: 네이버 지도(NCP Maps, Web Dynamic Map JS v3).
+// Client ID는 공개 키이고, NCP 콘솔의 Web 서비스 URL에 등록한 주소에서만 동작한다.
+// 키가 없거나 인증·로드에 실패하면 기존 MapLibre 지도로 대신 보여 준다 (화면이 비지 않게).
+const CLIENT_ID = process.env.EXPO_PUBLIC_NAVER_MAP_CLIENT_ID ?? '';
+const SCRIPT_URL = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(CLIENT_ID)}`;
+const BUSAN = { lat: 35.15, lon: 129.07 };
+const MAX_FIT_ZOOM = 14;
+
+type Naver = any;
+declare global {
+  interface Window {
+    naver?: Naver;
+    navermap_authFailure?: () => void;
+  }
+}
+
+let loader: Promise<Naver> | null = null;
+let authFailed = false;
+const failListeners = new Set<() => void>();
+
+function loadNaver(): Promise<Naver> {
+  if (window.naver?.maps) return Promise.resolve(window.naver);
+  if (loader) return loader;
+  loader = new Promise((resolve, reject) => {
+    // 네이버 지도가 인증 실패(등록 안 된 URL·잘못된 키) 때 부르는 전역 콜백
+    window.navermap_authFailure = () => {
+      authFailed = true;
+      failListeners.forEach((f) => f());
+    };
+    const s = document.createElement('script');
+    s.src = SCRIPT_URL;
+    s.async = true;
+    s.onload = () => (window.naver?.maps ? resolve(window.naver) : reject(new Error('naver maps missing')));
+    s.onerror = () => reject(new Error('naver maps load failed'));
+    document.head.appendChild(s);
+  });
+  loader.catch(() => {
+    loader = null;
+  });
+  return loader;
+}
 
 function pill(p: CrowdMapProps['points'][number], selected: boolean) {
   const c = p.tone ?? (p.crowd ? crowdColor[p.crowd] : crowdPending);
@@ -38,7 +70,7 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
     fontSize: p.quiet ? '12px' : '13px',
     cursor: 'pointer',
     whiteSpace: 'nowrap',
-    zIndex: selected ? '2' : '1',
+    transform: 'translateY(-50%)',
   });
   const dot = document.createElement('span');
   Object.assign(dot.style, { width: '12px', height: '12px', borderRadius: '50%', background: c.bar, border: `1px solid ${c.text}` });
@@ -48,28 +80,68 @@ function pill(p: CrowdMapProps['points'][number], selected: boolean) {
   return el;
 }
 
-// 웹 지도: MapLibre GL. 마커는 색 점 + 이름 알약이고, 숫자·순위·크기로 강조하지 않는다.
-export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0, fitPadding = { top: 60, left: 40, right: 140, bottom: 40 } }: CrowdMapProps) {
+// 마커는 색 점 + 이름 알약이고, 숫자·순위·크기로 강조하지 않는다. props는 MapLibre 판과 같다.
+export function CrowdMap(props: CrowdMapProps) {
+  const [fallback, setFallback] = useState(!CLIENT_ID || authFailed);
+
+  useEffect(() => {
+    if (fallback) return;
+    const f = () => setFallback(true);
+    failListeners.add(f);
+    return () => {
+      failListeners.delete(f);
+    };
+  }, [fallback]);
+
+  if (fallback) return <CrowdMapLibre {...props} />;
+  return <NaverCrowdMap {...props} onFail={() => setFallback(true)} />;
+}
+
+function NaverCrowdMap({
+  points,
+  selectedId,
+  onSelect,
+  bottomInset = 0,
+  fitPadding = { top: 60, left: 40, right: 140, bottom: 40 },
+  onFail,
+}: CrowdMapProps & { onFail: () => void }) {
   const host = useRef<HTMLElement | null>(null);
-  const map = useRef<GLMap | null>(null);
-  const markers = useRef<Marker[]>([]);
+  const map = useRef<Naver>(null);
+  const markers = useRef<Naver[]>([]);
   const fittedKey = useRef('');
+  const lastInset = useRef(0);
   const onSelectRef = useRef(onSelect);
+  const onFailRef = useRef(onFail);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
+    onFailRef.current = onFail;
   });
 
   useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    const m = new GLMap({ container: el, style: STYLE_URL, center: BUSAN, zoom: 10, attributionControl: { compact: true } });
-    m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    map.current = m;
+    let alive = true;
+    loadNaver()
+      .then((naver) => {
+        const el = host.current;
+        if (!alive || !el) return;
+        map.current = new naver.maps.Map(el, {
+          center: new naver.maps.LatLng(BUSAN.lat, BUSAN.lon),
+          zoom: 11,
+          zoomControl: true,
+          zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT, style: naver.maps.ZoomControlStyle.SMALL },
+          scaleControl: false,
+          mapDataControl: false,
+          logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT },
+        });
+        setReady(true);
+      })
+      .catch(() => alive && onFailRef.current());
     return () => {
-      markers.current.forEach((k) => k.remove());
+      alive = false;
+      markers.current.forEach((k) => k.setMap(null));
       markers.current = [];
-      m.remove();
+      map.current?.destroy?.();
       map.current = null;
       fittedKey.current = '';
     };
@@ -77,29 +149,48 @@ export function CrowdMap({ points, selectedId, onSelect, bottomInset = 0, fitPad
 
   useEffect(() => {
     const m = map.current;
-    if (!m) return;
-    markers.current.forEach((k) => k.remove());
+    const naver = window.naver;
+    if (!ready || !m || !naver) return;
+    markers.current.forEach((k) => k.setMap(null));
     markers.current = points.map((p) => {
-      const el = pill(p, p.id === selectedId);
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onSelectRef.current(p.id);
+      const on = p.id === selectedId;
+      const marker = new naver.maps.Marker({
+        position: new naver.maps.LatLng(p.lat, p.lon),
+        map: m,
+        // 알약의 왼쪽 가운데가 좌표에 오게 둔다 (MapLibre 판의 anchor: 'left'와 같음)
+        icon: { content: pill(p, on), anchor: new naver.maps.Point(0, 0) },
+        zIndex: on ? 200 : 100,
       });
-      return new Marker({ element: el, anchor: 'left' }).setLngLat([p.lon, p.lat]).addTo(m);
+      naver.maps.Event.addListener(marker, 'click', () => onSelectRef.current(p.id));
+      return marker;
     });
-    // 처음과, 보이는 장소 목록이 바뀔 때(관리자 지도가 나머지 장소를 뒤늦게 불러올 때)만 화면을 맞춘다
+    // 처음과, 보이는 장소 목록이 바뀔 때만 화면을 맞춘다
     const key = points.map((p) => p.id).join('|');
     if (points.length && fittedKey.current !== key) {
-      const b = new LngLatBounds();
-      points.forEach((p) => b.extend([p.lon, p.lat]));
-      m.fitBounds(b, { padding: fitPadding, maxZoom: 13, duration: 0 });
+      if (points.length === 1) {
+        m.setCenter(new naver.maps.LatLng(points[0].lat, points[0].lon));
+        m.setZoom(MAX_FIT_ZOOM, false);
+      } else {
+        const b = new naver.maps.LatLngBounds(
+          new naver.maps.LatLng(points[0].lat, points[0].lon),
+          new naver.maps.LatLng(points[0].lat, points[0].lon),
+        );
+        points.forEach((p) => b.extend(new naver.maps.LatLng(p.lat, p.lon)));
+        m.fitBounds(b, fitPadding);
+        if (m.getZoom() > MAX_FIT_ZOOM) m.setZoom(MAX_FIT_ZOOM, false);
+      }
       fittedKey.current = key;
     }
-  }, [points, selectedId, fitPadding]);
+  }, [ready, points, selectedId, fitPadding]);
 
+  // 하단 시트가 올라오면 그 높이의 절반만큼 지도를 내려 가운데가 가려지지 않게 한다
   useEffect(() => {
-    map.current?.easeTo({ padding: { bottom: bottomInset, top: 0, left: 0, right: 0 }, duration: 200 });
-  }, [bottomInset]);
+    const m = map.current;
+    if (!ready || !m || !window.naver) return;
+    const d = bottomInset - lastInset.current;
+    lastInset.current = bottomInset;
+    if (d) m.panBy(new window.naver.maps.Point(0, d / 2));
+  }, [ready, bottomInset]);
 
   return <View ref={(n) => { host.current = n as unknown as HTMLElement | null; }} style={{ flex: 1 }} accessibilityLabel="장소 위치 지도" />;
 }
