@@ -11,17 +11,17 @@ import type { Account } from '@/lib/api';
 import { color, adminRadius } from '@/theme/tokens';
 
 type Href = '/admin' | '/admin/replay' | '/admin/aliases' | '/admin/notices' | '/admin/places' | '/admin/notifications' | '/admin/status';
-type Item = { label: string; href: Href; icon: AdminIconName; badge?: string; cityOnly?: boolean };
+type Item = { label: string; href: Href; icon: AdminIconName; cityOnly?: boolean };
 
 // 만들어진 메뉴만 보인다. 권한에 따른 숨김은 보기 편하게 하려는 것이고, 실제 권한은 서버가 정한다
 const ITEMS: Item[] = [
   { label: '경보 대시보드', href: '/admin', icon: 'dashboard' },
-  { label: '과거 사례 재현', href: '/admin/replay', icon: 'replay', badge: '부산시', cityOnly: true },
-  { label: '별칭 관리', href: '/admin/aliases', icon: 'alias', badge: '부산시', cityOnly: true },
-  { label: '공지 관리', href: '/admin/notices', icon: 'notice', badge: '부산시', cityOnly: true },
-  { label: '장소 관리', href: '/admin/places', icon: 'place', badge: '부산시', cityOnly: true },
+  { label: '과거 사례 재현', href: '/admin/replay', icon: 'replay', cityOnly: true },
+  { label: '별칭 관리', href: '/admin/aliases', icon: 'alias', cityOnly: true },
+  { label: '공지 관리', href: '/admin/notices', icon: 'notice', cityOnly: true },
+  { label: '장소 관리', href: '/admin/places', icon: 'place', cityOnly: true },
   { label: '알림 관리', href: '/admin/notifications', icon: 'bell' },
-  { label: '운영 현황', href: '/admin/status', icon: 'status', badge: '부산시', cityOnly: true },
+  { label: '운영 현황', href: '/admin/status', icon: 'status', cityOnly: true },
 ];
 
 export const SIDEBAR_WIDTH = 240;
@@ -63,21 +63,14 @@ export function Sidebar({ account, compact, rail, fill }: { account: Account; co
               style={({ hovered }: { hovered?: boolean }) => [styles.item, narrow && styles.itemRail, hovered && !active && styles.itemHover, active && styles.itemActive]}
             >
               {({ hovered }: { hovered?: boolean }) => (
-                <>
-                  <View style={styles.itemMain}>
-                    <AdminIcon name={i.icon} tint={active ? color.navy900 : color.gray500} play={!!hovered} />
-                    {narrow ? null : (
-                      <Text variant="bodySmall" style={active ? styles.bold : undefined}>
-                        {i.label}
-                      </Text>
-                    )}
-                  </View>
-                  {i.badge && !compact && !narrow ? (
-                    <Text variant="caption" color={color.textMuted}>
-                      {i.badge}
+                <View style={styles.itemMain}>
+                  <AdminIcon name={i.icon} tint={active ? color.navy900 : color.gray500} play={!!hovered} />
+                  {narrow ? null : (
+                    <Text variant="bodySmall" style={active ? styles.bold : undefined}>
+                      {i.label}
                     </Text>
-                  ) : null}
-                </>
+                  )}
+                </View>
               )}
             </Pressable>
           );
