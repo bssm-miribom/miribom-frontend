@@ -1,5 +1,4 @@
 import { Gaegu_700Bold } from '@expo-google-fonts/gaegu';
-import { NotoSansKR_400Regular, NotoSansKR_700Bold } from '@expo-google-fonts/noto-sans-kr';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -10,7 +9,11 @@ import { restoreSession } from '@/lib/session';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ NotoSansKR_400Regular, NotoSansKR_700Bold, Gaegu_700Bold });
+  const [fontsLoaded, fontError] = useFonts({
+    Paperlogy_400Regular: require('@/../assets/fonts/Paperlogy-4Regular.ttf'),
+    Paperlogy_700Bold: require('@/../assets/fonts/Paperlogy-7Bold.ttf'),
+    Gaegu_700Bold,
+  });
   const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {

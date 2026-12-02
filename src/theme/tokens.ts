@@ -31,10 +31,10 @@ export const screenPadding = (width: number) => (width <= 360 ? 16 : 24);
 
 export const tabBarHeight = 64;
 
-// 폰트: Noto Sans KR (hand는 더 이상 쓰지 않지만 옛 코드 호환용으로 남김)
+// 폰트: Paperlogy (hand는 더 이상 쓰지 않지만 옛 코드 호환용으로 남김)
 export const font = {
-  regular: 'NotoSansKR_400Regular',
-  bold: 'NotoSansKR_700Bold',
+  regular: 'Paperlogy_400Regular',
+  bold: 'Paperlogy_700Bold',
   hand: 'Gaegu_700Bold',
 } as const;
 
@@ -49,7 +49,7 @@ export const type = {
   bodyBold: { fontFamily: font.bold, fontSize: 15, lineHeight: 24 },
   bodySmallBold: { fontFamily: font.bold, fontSize: 13, lineHeight: 20 },
   captionBold: { fontFamily: font.bold, fontSize: 12, lineHeight: 16 },
-  // 예전 '손맛' 이름을 그대로 쓰는 화면이 많아서 이름은 두고 모양만 깔끔한 Noto Sans KR로 바꿨다 (시안: 지금 시안 비교용)
+  // 예전 '손맛' 이름을 그대로 쓰는 화면이 많아서 이름은 두고 모양만 깔끔한 기본 글꼴로 바꿨다 (시안: 지금 시안 비교용)
   handDisplay: { fontFamily: font.bold, fontSize: 32, lineHeight: 42 },
   handTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   handLabel: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
