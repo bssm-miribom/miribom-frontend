@@ -37,8 +37,9 @@ export const crowdName: Record<NonNullCrowd, string> = {
 
 export const crowdColor: Record<NonNullCrowd, { bg: string; text: string; bar: string }> = {
   free: { bg: color.sky50, text: color.sky700, bar: color.sky300 },
-  normal: { bg: color.gray100, text: color.textMuted, bar: color.barGray },
-  busy: { bg: '#FCEFD2', text: '#8A5A00', bar: '#F2B33D' },
+  // 여유 하늘 · 보통 노랑 · 붐빔 주황 · 매우 붐빔 빨강
+  normal: { bg: '#FFF4C2', text: '#7A5F00', bar: '#F5D547' },
+  busy: { bg: '#FFE5CF', text: '#A04A00', bar: '#F28C38' },
   very_busy: { bg: '#FBE4DF', text: '#A93320', bar: '#E0533D' },
 };
 
