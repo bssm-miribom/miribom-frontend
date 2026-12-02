@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   section: { padding: 20, gap: 10, borderTopWidth: 1, borderTopColor: color.gray200 },
   sectionFirst: { borderTopWidth: 0 },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  big: { fontFamily: font.bold, fontSize: 40, lineHeight: 48 },
+  big: { fontFamily: font.title, fontSize: 40, lineHeight: 48 },
   bigNote: { marginLeft: 'auto' },
   gauge: { gap: 6, marginTop: 4 },
   gaugeTrack: { height: 10, borderRadius: 5, backgroundColor: color.gray100, justifyContent: 'center' },

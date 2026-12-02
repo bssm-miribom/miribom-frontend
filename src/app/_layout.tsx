@@ -10,7 +10,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Paperlogy_400Regular: require('@/../assets/fonts/Paperlogy-4Regular.ttf'),
+    Pretendard_400Regular: require('@/../assets/fonts/Pretendard-Regular.otf'),
+    Pretendard_700Bold: require('@/../assets/fonts/Pretendard-Bold.otf'),
     Paperlogy_700Bold: require('@/../assets/fonts/Paperlogy-7Bold.ttf'),
     Gaegu_700Bold,
   });
