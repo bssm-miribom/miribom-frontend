@@ -16,7 +16,7 @@ import { toggleFavorite, useFavorites } from '@/lib/favorites';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
 import { stageColor } from '@/theme/status';
-import { color, adminRadius } from '@/theme/tokens';
+import { color, adminRadius, font } from '@/theme/tokens';
 
 const man = (n: number) => (n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n.toLocaleString('ko-KR'));
 const dayLabel = (i: number, date: string) => `${['내일', '모레', '글피'][i] ?? ''} ${date.slice(5).replace('-', '.')}`;
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   section: { padding: 20, gap: 10, borderTopWidth: 1, borderTopColor: color.gray200 },
   sectionFirst: { borderTopWidth: 0 },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  big: { fontFamily: 'NotoSansKR_700Bold', fontSize: 40, lineHeight: 48 },
+  big: { fontFamily: font.bold, fontSize: 40, lineHeight: 48 },
   bigNote: { marginLeft: 'auto' },
   gauge: { gap: 6, marginTop: 4 },
   gaugeTrack: { height: 10, borderRadius: 5, backgroundColor: color.gray100, justifyContent: 'center' },
