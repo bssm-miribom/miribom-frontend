@@ -31,16 +31,17 @@ export const screenPadding = (width: number) => (width <= 360 ? 16 : 24);
 
 export const tabBarHeight = 64;
 
-// 폰트: Paperlogy (hand는 더 이상 쓰지 않지만 옛 코드 호환용으로 남김)
+// 폰트: 본문·라벨은 Pretendard, 큰 제목·강조 숫자는 Paperlogy (hand는 더 이상 쓰지 않지만 옛 코드 호환용으로 남김)
 export const font = {
-  regular: 'Paperlogy_400Regular',
-  bold: 'Paperlogy_700Bold',
+  regular: 'Pretendard_400Regular',
+  bold: 'Pretendard_700Bold',
+  title: 'Paperlogy_700Bold',
   hand: 'Gaegu_700Bold',
 } as const;
 
 export const type = {
-  display: { fontFamily: font.bold, fontSize: 28, lineHeight: 36 },
-  heading: { fontFamily: font.bold, fontSize: 20, lineHeight: 28 },
+  display: { fontFamily: font.title, fontSize: 28, lineHeight: 36 },
+  heading: { fontFamily: font.title, fontSize: 20, lineHeight: 28 },
   name: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
   body: { fontFamily: font.regular, fontSize: 15, lineHeight: 24 },
   bodySmall: { fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
@@ -50,8 +51,8 @@ export const type = {
   bodySmallBold: { fontFamily: font.bold, fontSize: 13, lineHeight: 20 },
   captionBold: { fontFamily: font.bold, fontSize: 12, lineHeight: 16 },
   // 예전 '손맛' 이름을 그대로 쓰는 화면이 많아서 이름은 두고 모양만 깔끔한 기본 글꼴로 바꿨다 (시안: 지금 시안 비교용)
-  handDisplay: { fontFamily: font.bold, fontSize: 32, lineHeight: 42 },
-  handTitle: { fontFamily: font.bold, fontSize: 16, lineHeight: 22 },
+  handDisplay: { fontFamily: font.title, fontSize: 32, lineHeight: 42 },
+  handTitle: { fontFamily: font.title, fontSize: 16, lineHeight: 22 },
   handLabel: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
   handStamp: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
   handNote: { fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
