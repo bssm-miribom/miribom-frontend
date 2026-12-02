@@ -94,6 +94,8 @@ export type DashboardSummary = {
   stage2: number;
   stage1: number;
   pending: number;
+  /** 평상 장소 수 (normal_places 길이) */
+  normal?: number;
 };
 
 export type DashboardPlace = {
@@ -119,10 +121,16 @@ export type DashboardPlace = {
   response_level?: string | null;
 };
 
+/** 평상 장소 한 줄: 실제 판정 결과의 검색 관심 배수와 참고 예측 (경보 아님) */
+export type NormalPlace = Omit<DashboardPlace, 'stage'> & { stage: 'normal' };
+
 export type Dashboard = {
   meta: JudgeMeta;
   summary: DashboardSummary;
   places: DashboardPlace[];
+
+  /** 평상 장소 (서버가 안 주면 없음) */
+  normal_places?: NormalPlace[];
 };
 
 export type JudgeQuery = {

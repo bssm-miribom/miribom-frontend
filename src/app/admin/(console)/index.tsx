@@ -9,7 +9,7 @@ import { StageBadge } from '@/components/admin/StageBadge';
 import { CrowdMap } from '@/components/CrowdMap';
 import { Text } from '@/components/Text';
 import { useAsync } from '@/hooks/useAsync';
-import { getDashboard, getHealth, runScenario, searchPlaces, type Dashboard, type DashboardPlace, type JudgeQuery, type Stage } from '@/lib/api';
+import { getDashboard, getHealth, runScenario, searchPlaces, type Dashboard, type DashboardPlace, type JudgeQuery, type NormalPlace, type Stage } from '@/lib/api';
 import { DEMO_CASE } from '@/lib/replayDay';
 import { judgeTime } from '@/lib/format/date';
 import { useSession } from '@/lib/session';
@@ -73,6 +73,35 @@ function Row({ place, view }: { place: DashboardPlace; view: Record<string, stri
   );
 }
 
+const man = (n: number) => (n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n.toLocaleString('ko-KR'));
+
+// 평상 장소 한 줄: 경보는 아니지만 실제 판정 결과(어제 검색 관심 배수, 내일 예상 방문객 참고값)를 보여 줌
+function NormalRow({ place, view }: { place: NormalPlace; view: Record<string, string> }) {
+  return (
+    <Pressable
+      {...({ dataSet: { hoverfx: 'none' } } as object)}
+      onPress={() => router.push({ pathname: '/admin/place/[id]', params: { id: place.id, ...view } })}
+      accessibilityRole="link"
+      accessibilityLabel={`${place.name}, 평상`}
+      style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover]}
+    >
+      <View style={styles.colPlace}>
+        <View style={styles.nameLine}>
+          <Text variant="name" numberOfLines={1} style={styles.shrink}>{place.name}</Text>
+          <Text variant="caption" color={color.textMuted}>{place.district}</Text>
+        </View>
+      </View>
+      <Text variant="metric" style={[styles.colRatio, styles.right]}>
+        {place.surge_ratio != null ? `×${place.surge_ratio.toFixed(2)}` : '–'}
+      </Text>
+      <Text variant="metric" style={[styles.colVisit, styles.right]} numberOfLines={1}>
+        {place.d1 ? `${man(place.d1.low)}~${man(place.d1.high)}` : '–'}
+      </Text>
+      <AdminIcon name="chevronRight" size={16} tint={color.gray400} />
+    </Pressable>
+  );
+}
+
 // A2 경보 대시보드: 요약 문장, 단계별 개수, 우선 대응 목록, 급상승 장소 지도
 export default function AlertDashboard() {
   const { width } = useWindowDimensions();
@@ -109,6 +138,8 @@ export default function AlertDashboard() {
     );
   } else {
     const { meta, summary, places } = dash.state.data;
+    // 평상 장소: 서버가 normal_places를 주면 그 값(실제 판정 결과)을 표·지도에 씀
+    const normal = dash.state.data.normal_places ?? [];
     const shown = all ? places : places.slice(0, VISIBLE_ROWS);
     const viewParams: Record<string, string> = { ...(params.judge_day ? { judge_day: params.judge_day } : {}), ...(params.replay ? { replay: params.replay } : {}), ...(params.scenario ? { scenario: params.scenario } : {}) };
     body = (
@@ -137,7 +168,7 @@ export default function AlertDashboard() {
           </View>
         </View>
 
-        {places.length === 0 ? (
+        {places.length === 0 && normal.length === 0 ? (
           <View style={styles.stateBox}>
             <Text variant="name">오늘 급상승 장소가 없습니다.</Text>
             <Text color={color.textMuted}>{nextRun ? `다음 판정은 ${nextRun}에 나옵니다.` : '다음 판정을 기다리는 중입니다.'}</Text>
@@ -148,7 +179,9 @@ export default function AlertDashboard() {
               <CrowdMap
                 points={[
                   ...places.map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, crowd: null, tag: stageName[p.stage], tone: { bg: stageColor[p.stage].bg, text: stageColor[p.stage].text, bar: stageColor[p.stage].fill } })),
-                  ...(session?.account.org_type === 'city' && allPlaces.state.status === 'ready'
+                  ...normal.filter((a) => a.lat != null && a.lon != null)
+                    .map((a) => ({ id: a.id, name: a.name, lat: a.lat, lon: a.lon, crowd: null, tag: stageName.normal, quiet: true, tone: { bg: stageColor.normal.bg, text: stageColor.normal.text, bar: stageColor.normal.fill } })),
+                  ...(!normal.length && session?.account.org_type === 'city' && allPlaces.state.status === 'ready'
                     ? allPlaces.state.data
                         .filter((a) => !places.some((p) => p.id === a.id) && a.lat != null && a.lon != null)
                         .map((a) => ({ id: a.id, name: a.name, lat: a.lat as number, lon: a.lon as number, crowd: null, tag: stageName.normal, quiet: true, tone: { bg: stageColor.normal.bg, text: stageColor.normal.text, bar: stageColor.normal.fill } }))
@@ -196,14 +229,33 @@ export default function AlertDashboard() {
                     ) : null}
                   </View>
                 </View>
-                <View style={styles.thead}>
+                {places.length ? <View style={styles.thead}>
                   <Text variant="caption" color={color.textMuted} style={styles.colStage}>단계</Text>
                   <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colDensity, styles.right]}>예상 밀집도</Text>
                   <Text variant="caption" color={color.textMuted} style={[styles.colOver, styles.center]}>초과일</Text>
                   <View style={{ width: 16, flexShrink: 0 }} />
-                </View>
-                {shown.map((p) => <Row key={p.id} place={p} view={viewParams} />)}
+                </View> : null}
+                {places.length ? shown.map((p) => <Row key={p.id} place={p} view={viewParams} />) : (
+                  <View style={styles.emptyLine}>
+                    <Text variant="bodySmall" style={styles.bold}>오늘 급상승 장소가 없습니다.</Text>
+                    <Text variant="caption" color={color.textMuted}>{nextRun ? `다음 판정은 ${nextRun}에 나옵니다.` : '다음 판정을 기다리는 중입니다.'}</Text>
+                  </View>
+                )}
+                {normal.length ? (
+                  <>
+                    <View style={styles.cardHead}>
+                      <Text variant="name">평상 장소 {normal.length}곳 <Text variant="caption" color={color.textMuted}>실제 검색 관심 · 방문객은 참고 추정치 (경보 아님)</Text></Text>
+                    </View>
+                    <View style={styles.thead}>
+                      <Text variant="caption" color={color.textMuted} style={styles.colPlace}>장소</Text>
+                      <Text variant="caption" color={color.textMuted} style={[styles.colRatio, styles.right]}>검색 (평소 대비)</Text>
+                      <Text variant="caption" color={color.textMuted} style={[styles.colVisit, styles.right]}>내일 방문객</Text>
+                      <View style={{ width: 16, flexShrink: 0 }} />
+                    </View>
+                    {[...normal].sort((a, b) => (b.surge_ratio ?? 0) - (a.surge_ratio ?? 0)).map((p) => <NormalRow key={p.id} place={p} view={viewParams} />)}
+                  </>
+                ) : null}
               </View>
             ) : null}
           </View>
@@ -310,6 +362,9 @@ const styles = StyleSheet.create({
   colPlace: { flex: 1, minWidth: 0, gap: 4 },
   colDensity: { width: 72, flexShrink: 0 },
   colOver: { width: 44, flexShrink: 0 },
+  colRatio: { width: 100, flexShrink: 0 },
+  colVisit: { width: 110, flexShrink: 0 },
+  emptyLine: { padding: 16, gap: 4, borderBottomWidth: 1, borderBottomColor: color.gray200 },
   nameLine: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   shrink: { flexShrink: 1 },
   tags: { flexDirection: 'row', gap: 4 },
